@@ -102,7 +102,15 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
   const output: Receipt[] = [];
   for (const broker of ['alder', 'birch'] as Broker[]) {
     for (const source of portal.brokers[broker].receipts) {
-      const row = { ...source, ...source.revisions[0] };
+      // Use the highest carrier revision, regardless of the order received.
+      const latestRevision = source.revisions.reduce(
+        (latest, current) =>
+          current.revision > latest.revision ? current : latest,
+        source.revisions[0],
+      );
+      const row = latestRevision
+        ? { ...source, ...latestRevision }
+        : source;
       const contact = contacts.find(item =>
         item.broker === broker && item.policy_id === row.policy_id && item.carrier.includes('jula')
       );
