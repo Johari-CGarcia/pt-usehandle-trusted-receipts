@@ -21,6 +21,11 @@ type Portal = {
   source_as_of: string;
   brokers: Record<Broker, { receipts: PortalReceipt[] }>;
 };
+type StatusInput = {
+  carrier: 'Brújula' | 'Aurora';
+  sourceStatus: string;
+  dueDate: string;
+};
 
 export function parseCSV(text: string, delimiter = ','): CSVRow[] {
   const records: string[][] = [];
@@ -60,9 +65,35 @@ export function parseCSV(text: string, delimiter = ','): CSVRow[] {
   });
 }
 
-export function statusOf(raw: string, due: string, note = '') {
-  if (raw === 'paid' || raw === 'LIQUIDADO' || /says they paid|dice que ya pag|diz que já pagou/i.test(note)) return 'Paid';
-  return due < TODAY ? 'Overdue' : 'Due';
+export function statusOf({
+  carrier,
+  sourceStatus,
+  dueDate,
+}: StatusInput): string {
+  // Only the carrier can confirm a settled payment.
+  if (sourceStatus === 'paid' || sourceStatus === 'LIQUIDADO') {
+    return 'Paid';
+  }
+
+  // Aurora has intermediate states that must not be treated as debt.
+  if (carrier === 'Aurora') {
+    if (sourceStatus === 'EM_CONCILIACAO') return 'Reconciliation';
+    if (sourceStatus === 'ESTORNADO') return 'Reversed';
+    if (sourceStatus !== 'EM_ABERTO') return 'Unknown';
+  } else if (sourceStatus !== 'pending') {
+    return 'Unknown';
+  }
+
+  // Date-only values must not depend on the computer's timezone.
+  const due = new Date(`${dueDate}T00:00:00Z`);
+
+  if (carrier === 'Brújula') {
+    due.setUTCDate(due.getUTCDate() + 30);
+  }
+
+  const lastPaymentDay = due.toISOString().slice(0, 10);
+
+  return TODAY > lastPaymentDay ? 'Overdue' : 'Due';
 }
 
 const currencyOf = (code: string) => (code === 'BRL' ? 'BRL' : 'USD');
@@ -85,7 +116,11 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
         amount: Number(row.amount) || 0,
         currency: currencyOf(row.currency),
         dueDate: row.due_date,
-        status: statusOf(row.status, row.due_date, note?.text),
+        status: statusOf({
+          carrier: 'Brújula',
+          sourceStatus: row.status,
+          dueDate: row.due_date,
+        }),
         phone: contact?.phone || '',
         revision: row.revision,
         sourceStatus: row.status,
@@ -108,7 +143,11 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
       amount: Number(row.valor_parcela.replaceAll('.', '').replace(',', '.')) || 0,
       currency: row.moeda,
       dueDate,
-      status: statusOf(row.status_cobranca, dueDate),
+      status: statusOf({
+        carrier: 'Aurora',
+        sourceStatus: row.status_cobranca,
+        dueDate,
+      }),
       phone: contact?.phone || '',
       revision: Number(row.revisao),
       sourceStatus: row.status_cobranca,
