@@ -1,0 +1,26 @@
+corretora;numero_apolice;id_cobranca;cliente;valor_parcela;moeda;vencimento;status_cobranca;data_pagamento;revisao
+alder;A-P101;A-R101;Padaria Pão Quente;120,00;BRL;25/09/2026;EM_ABERTO;;1
+alder;A-P102;A-R102;Transportadora Rio Claro;140,00;BRL;20/11/2026;LIQUIDADO;05/11/2026;1
+alder;A-P103;A-R103;Livraria Ponto Final;160,00;BRL;20/11/2026;EM_ABERTO;;1
+alder;A-P104;A-R104;Clínica Veterinária Patinhas;180,00;BRL;20/11/2026;EM_ABERTO;;1
+alder;A-P105;A-R105;Restaurante Sabor da Serra;200,00;BRL;20/11/2026;EM_ABERTO;;1
+alder;A-P106;A-R106;Armazém Costa Verde;220,00;BRL;25/09/2026;EM_ABERTO;;1
+alder;A-P106;A-R106;Armazém Costa Verde;220,00;BRL;25/09/2026;EM_ABERTO;;1
+alder;A-P107;A-R107;Escritório Contábil Bom Saldo;240,00;BRL;20/11/2026;LIQUIDADO;05/11/2026;1
+alder;A-P108;A-R108;Oficina Estrela do Sul;260,00;BRL;25/09/2026;EM_ABERTO;;1
+alder;A-P109;A-R109;Móveis Vale Dourado;280,00;BRL;20/11/2026;ESTORNADO;;1
+alder;A-P110;A-R110;Farmácia Boa Saúde;300,00;BRL;08/11/2026;EM_CONCILIACAO;08/11/2026;1
+alder;A-P111;A-R111;Academia Movimento;320,00;BRL;20/11/2026;LIQUIDADO;05/11/2026;1
+alder;A-P112;A-R112;Gráfica Cores do Brasil;340,00;BRL;20/11/2026;EM_ABERTO;;1
+birch;A-P101;A-R101;Supermercado Boa Compra;120,00;BRL;25/09/2026;EM_ABERTO;;1
+birch;A-P102;A-R102;Transportes Serra Azul;140,00;BRL;20/11/2026;LIQUIDADO;05/11/2026;1
+birch;A-P103;A-R103;Papelaria Letra Viva;160,00;BRL;20/11/2026;EM_ABERTO;;1
+birch;A-P104;A-R104;Oficina Rodas Livres;180,00;BRL;20/11/2026;EM_ABERTO;;1
+birch;A-P105;A-R105;Salão Beleza Pura;1.480,00;BRL;20/11/2026;EM_ABERTO;;1
+birch;A-P106;A-R106;Cooperativa Vale Verde;220,00;BRL;25/09/2026;EM_ABERTO;;1
+birch;A-P107;A-R107;Escola de Música Harmonia;240,00;BRL;20/11/2026;LIQUIDADO;05/11/2026;1
+birch;A-P108;A-R108;Ótica Visão Clara;260,00;BRL;25/09/2026;EM_ABERTO;;1
+birch;A-P109;A-R109;Churrascaria Brasa Viva;280,00;BRL;20/11/2026;ESTORNADO;;1
+birch;A-P110;A-R110;Estúdio Foto Luz;300,00;BRL;08/11/2026;EM_CONCILIACAO;08/11/2026;1
+birch;A-P111;A-R111;Loja de Tintas Cor e Arte;320,00;BRL;20/11/2026;LIQUIDADO;05/11/2026;1
+birch;A-P112;A-R112;Clínica Fisio Movimento;340,00;BRL;20/11/2026;EM_ABERTO;;1

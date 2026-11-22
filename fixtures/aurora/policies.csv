@@ -1,0 +1,25 @@
+corretora;numero_apolice;cliente;moeda;status_apolice
+alder;A-P101;Padaria Pão Quente;BRL;ATIVA
+alder;A-P102;Transportadora Rio Claro;BRL;ATIVA
+alder;A-P103;Livraria Ponto Final;BRL;ATIVA
+alder;A-P104;Clínica Veterinária Patinhas;BRL;ATIVA
+alder;A-P105;Restaurante Sabor da Serra;BRL;ATIVA
+alder;A-P106;Armazém Costa Verde;BRL;ATIVA
+alder;A-P107;Escritório Contábil Bom Saldo;BRL;ATIVA
+alder;A-P108;Oficina Estrela do Sul;BRL;ATIVA
+alder;A-P109;Móveis Vale Dourado;BRL;ATIVA
+alder;A-P110;Farmácia Boa Saúde;BRL;ATIVA
+alder;A-P111;Academia Movimento;BRL;ATIVA
+alder;A-P112;Gráfica Cores do Brasil;BRL;ATIVA
+birch;A-P101;Supermercado Boa Compra;BRL;ATIVA
+birch;A-P102;Transportes Serra Azul;BRL;ATIVA
+birch;A-P103;Papelaria Letra Viva;BRL;ATIVA
+birch;A-P104;Oficina Rodas Livres;BRL;ATIVA
+birch;A-P105;Salão Beleza Pura;BRL;ATIVA
+birch;A-P106;Cooperativa Vale Verde;BRL;ATIVA
+birch;A-P107;Escola de Música Harmonia;BRL;ATIVA
+birch;A-P108;Ótica Visão Clara;BRL;ATIVA
+birch;A-P109;Churrascaria Brasa Viva;BRL;ATIVA
+birch;A-P110;Estúdio Foto Luz;BRL;ATIVA
+birch;A-P111;Loja de Tintas Cor e Arte;BRL;ATIVA
+birch;A-P112;Clínica Fisio Movimento;BRL;ATIVA

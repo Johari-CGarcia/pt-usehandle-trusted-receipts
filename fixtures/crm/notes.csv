@@ -1,0 +1,7 @@
+broker,carrier,receipt_id,recorded_at,author_role,text
+alder,Brújula,B-R102,2026-11-09T07:30:00-06:00,Broker adviser,El cliente dice que ya pagó y mandó foto del comprobante.
+alder,Brújula,B-R101,2026-11-08T14:15:00-06:00,Broker adviser,El cliente pidió que lo llamen después de las 4 de la tarde.
+alder,Aurora,A-R103,2026-11-09T15:15:00-06:00,Collector,Prefiere que le escriban por WhatsApp; no contesta llamadas.
+birch,Brújula,B-R102,2026-11-09T10:30:00-03:00,Broker adviser,O cliente diz que já pagou e enviou foto do comprovante.
+birch,Brújula,B-R101,2026-11-08T17:15:00-03:00,Broker adviser,O cliente pediu para ligar depois das 14h.
+birch,Aurora,A-R104,2026-11-09T18:15:00-03:00,Collector,Prefere contato por e-mail; não atende ligações.

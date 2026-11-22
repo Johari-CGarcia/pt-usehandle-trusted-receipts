@@ -1,0 +1,49 @@
+broker,carrier,policy_id,customer,phone
+alder,Brújula,B-P101,Panadería La Espiga,+525500001001
+alder,Brújula,B-P102,Taller Mecánico Los Pinos,+525500001002
+alder,Brujula Seguros,B-P103,Papelería El Cuaderno,+525500001003
+alder,Brújula,B-P104,Distribuidora Sierra Madre,+525500001004
+alder,Brújula,B-P105,Clínica Dental Sonrisa,+525500001005
+alder,Brújula,B-P106,Ferretería Hermanos Benítez,+525500001006
+alder,Brújula,B-P107,Transportes Altiplano,+525500001007
+alder,Brujula Seguros,B-P108,Lavandería Azul Cielo,
+alder,Brújula,B-P109,Floristería Las Dalias,ask office
+alder,Brújula,B-P110,Escuela de Idiomas Horizonte,+525500001010
+alder,Brújula,B-P111,Muebles Rústicos del Valle,+525500001011
+alder,Brújula,B-P112,Gimnasio Fuerza Norte,+525500001012
+alder,Aurora,A-P101,Padaria Pão Quente,+525500002001
+alder,Aurora,A-P102,Transportadora Rio Claro,+525500002002
+alder,Aurora,A-P103,Livraria Ponto Final,+525500002003
+alder,Aurora,A-P104,Clínica Veterinária Patinhas,+525500002004
+alder,Aurora,A-P105,Restaurante Sabor da Serra,+525500002005
+alder,Aurora,A-P106,Armazém Costa Verde,+525500002006
+alder,Aurora,A-P107,Escritório Contábil Bom Saldo,+525500002007
+alder,Aurora,A-P108,Oficina Estrela do Sul,+525500002008
+alder,Aurora,A-P109,Móveis Vale Dourado,+525500002009
+alder,Aurora,A-P110,Farmácia Boa Saúde,+525500002010
+alder,Aurora,A-P111,Academia Movimento,+525500002011
+alder,Aurora,A-P112,Gráfica Cores do Brasil,+525500002012
+birch,Brújula,B-P101,Mercearia Dois Irmãos,+5511900001001
+birch,Brújula,B-P102,Auto Peças Nova Era,+5511900001002
+birch,Brujula Seguros,B-P103,Pet Shop Cantinho Feliz,+5511900001003
+birch,Brújula,B-P104,Distribuidora Planalto,+5511900001004
+birch,Brújula,B-P105,Clínica Odonto Vida,+5511900001005
+birch,Brújula,B-P106,Construtora Pedra Alta,+5511900001006
+birch,Brújula,B-P107,Pousada do Lago,+5511900001007
+birch,Brujula Seguros,B-P108,Lavanderia Brisa Limpa,
+birch,Brújula,B-P109,Sorveteria Gelato Sul,ask office
+birch,Brújula,B-P110,Colégio Pequeno Cientista,+5511900001010
+birch,Brújula,B-P111,Marcenaria Tronco Forte,+5511900001011
+birch,Brújula,B-P112,Academia Corpo em Ação,+5511900001012
+birch,Aurora,A-P101,Supermercado Boa Compra,+5511900002001
+birch,Aurora,A-P102,Transportes Serra Azul,+5511900002002
+birch,Aurora,A-P103,Papelaria Letra Viva,+5511900002003
+birch,Aurora,A-P104,Oficina Rodas Livres,+5511900002004
+birch,Aurora,A-P105,Salão Beleza Pura,+5511900002005
+birch,Aurora,A-P106,Cooperativa Vale Verde,+5511900002006
+birch,Aurora,A-P107,Escola de Música Harmonia,+5511900002007
+birch,Aurora,A-P108,Ótica Visão Clara,+5511900002008
+birch,Aurora,A-P109,Churrascaria Brasa Viva,+5511900002009
+birch,Aurora,A-P110,Estúdio Foto Luz,+5511900002010
+birch,Aurora,A-P111,Loja de Tintas Cor e Arte,+5511900002011
+birch,Aurora,A-P112,Clínica Fisio Movimento,+5511900002012

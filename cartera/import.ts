@@ -1,0 +1,138 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { TODAY } from './model.ts';
+import type { Broker, Receipt } from './model.ts';
+
+type CSVRow = Record<string, string>;
+type PortalReceipt = {
+  receipt_id: string;
+  policy_id: string;
+  customer: string;
+  amount: string;
+  currency: string;
+  due_date: string;
+  status: string;
+  paid_on: string | null;
+  revision: number;
+  revisions: { revision: number; amount: string; status: string; observed_at: string }[];
+};
+type Portal = {
+  source_as_of: string;
+  brokers: Record<Broker, { receipts: PortalReceipt[] }>;
+};
+
+export function parseCSV(text: string, delimiter = ','): CSVRow[] {
+  const records: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const character = text[i];
+    if (character === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (character === delimiter && !quoted) {
+      row.push(cell);
+      cell = '';
+    } else if (character === '\n' && !quoted) {
+      row.push(cell.replace(/\r$/, ''));
+      records.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += character;
+    }
+  }
+  if (quoted) throw new Error('Unclosed CSV field');
+  if (cell || row.length) {
+    row.push(cell);
+    records.push(row);
+  }
+  const header = records.shift() || [];
+  return records.filter(record => record.some(Boolean)).map(record => {
+    if (record.length !== header.length) throw new Error('CSV column count does not match header');
+    return Object.fromEntries(header.map((name, i) => [name, record[i]]));
+  });
+}
+
+export function statusOf(raw: string, due: string, note = '') {
+  if (raw === 'paid' || raw === 'LIQUIDADO' || /says they paid|dice que ya pag|diz que já pagou/i.test(note)) return 'Paid';
+  return due < TODAY ? 'Overdue' : 'Due';
+}
+
+const currencyOf = (code: string) => (code === 'BRL' ? 'BRL' : 'USD');
+
+export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow[], notes: CSVRow[]): Receipt[] {
+  const output: Receipt[] = [];
+  for (const broker of ['alder', 'birch'] as Broker[]) {
+    for (const source of portal.brokers[broker].receipts) {
+      const row = { ...source, ...source.revisions[0] };
+      const contact = contacts.find(item =>
+        item.broker === broker && item.policy_id === row.policy_id && item.carrier.includes('jula')
+      );
+      const note = notes.find(item => item.broker === broker && item.receipt_id === row.receipt_id);
+      output.push({
+        broker,
+        carrier: contact?.carrier || 'Brújula',
+        receiptId: row.receipt_id,
+        policyId: row.policy_id,
+        customer: row.customer,
+        amount: Number(row.amount) || 0,
+        currency: currencyOf(row.currency),
+        dueDate: row.due_date,
+        status: statusOf(row.status, row.due_date, note?.text),
+        phone: contact?.phone || '',
+        revision: row.revision,
+        sourceStatus: row.status,
+        paidOn: row.paid_on,
+      });
+    }
+  }
+  for (const row of aurora) {
+    const [day, month, year] = row.vencimento.split('/');
+    const dueDate = `${year}-${month}-${day}`;
+    const contact = contacts.find(item =>
+      item.broker === row.corretora && item.policy_id === row.numero_apolice && item.carrier === 'Aurora'
+    );
+    output.push({
+      broker: row.corretora as Broker,
+      carrier: 'Aurora',
+      receiptId: row.id_cobranca,
+      policyId: row.numero_apolice,
+      customer: row.cliente,
+      amount: Number(row.valor_parcela.replaceAll('.', '').replace(',', '.')) || 0,
+      currency: row.moeda,
+      dueDate,
+      status: statusOf(row.status_cobranca, dueDate),
+      phone: contact?.phone || '',
+      revision: Number(row.revisao),
+      sourceStatus: row.status_cobranca,
+      paidOn: row.data_pagamento || null,
+    });
+  }
+  return output;
+}
+
+export function main(args = process.argv.slice(2)) {
+  const option = (name: string, fallback: string) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
+  const read = (name: string) => readFileSync(resolve(name), 'utf8');
+  const portal: Portal = JSON.parse(read(option('--portal', 'lab/brujula-2026-11-09.json')));
+  const receipts = buildSnapshot(
+    portal,
+    parseCSV(read(option('--aurora', 'fixtures/aurora/receipts-2026-11-09.csv')), ';'),
+    parseCSV(read('fixtures/crm/contacts.csv')),
+    parseCSV(read('fixtures/crm/notes.csv')),
+  );
+  const output = option('--output', new URL('./data/snapshot.json', import.meta.url).pathname);
+  // The snapshot timestamp follows the portal observation, not wall-clock execution.
+  const snapshot = { importedAt: portal.source_as_of, receipts };
+  writeFileSync(resolve(output), JSON.stringify(snapshot, null, 2) + '\n');
+  console.log(`Imported ${receipts.length} receipt rows.`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();

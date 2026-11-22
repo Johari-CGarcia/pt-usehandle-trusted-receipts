@@ -1,0 +1,620 @@
+{
+  "carrier": "brujula",
+  "source_as_of": "2026-11-10T15:00:00Z",
+  "brokers": {
+    "alder": {
+      "name": "Alder",
+      "receipts": [
+        {
+          "receipt_id": "B-R101",
+          "policy_id": "B-P101",
+          "customer": "Panadería La Espiga",
+          "amount": "60.00",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "60.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R102",
+          "policy_id": "B-P102",
+          "customer": "Taller Mecánico Los Pinos",
+          "amount": "80.00",
+          "currency": "USD",
+          "due_date": "2026-11-01",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "80.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R103",
+          "policy_id": "B-P103",
+          "customer": "Papelería El Cuaderno",
+          "amount": "80.00",
+          "currency": "USD",
+          "due_date": "2026-11-09",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "80.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R104",
+          "policy_id": "B-P104",
+          "customer": "Distribuidora Sierra Madre",
+          "amount": "TBD",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "TBD",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R105",
+          "policy_id": "B-P105",
+          "customer": "Clínica Dental Sonrisa",
+          "amount": "100.00",
+          "currency": "USD",
+          "due_date": "2026-11-10",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "100.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R106",
+          "policy_id": "B-P106",
+          "customer": "Ferretería Hermanos Benítez",
+          "amount": "110.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "paid",
+          "paid_on": "2026-11-05",
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "110.00",
+              "status": "paid",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R107",
+          "policy_id": "B-P107",
+          "customer": "Transportes Altiplano",
+          "amount": "135.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 2,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "120.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            },
+            {
+              "revision": 2,
+              "amount": "135.00",
+              "status": "pending",
+              "observed_at": "2026-11-10T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R108",
+          "policy_id": "B-P108",
+          "customer": "Lavandería Azul Cielo",
+          "amount": "130.00",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "130.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R109",
+          "policy_id": "B-P109",
+          "customer": "Floristería Las Dalias",
+          "amount": "140.00",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "140.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R110",
+          "policy_id": "B-P110",
+          "customer": "Escuela de Idiomas Horizonte",
+          "amount": "150.00",
+          "currency": "UDI",
+          "due_date": "2026-11-20",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "150.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R111",
+          "policy_id": "B-P111",
+          "customer": "Muebles Rústicos del Valle",
+          "amount": "160.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "paid",
+          "paid_on": "2026-11-05",
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "160.00",
+              "status": "paid",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R112",
+          "policy_id": "B-P112",
+          "customer": "Gimnasio Fuerza Norte",
+          "amount": "170.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "paid",
+          "paid_on": "2026-11-10",
+          "revision": 2,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "170.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            },
+            {
+              "revision": 2,
+              "amount": "170.00",
+              "status": "paid",
+              "observed_at": "2026-11-10T14:30:00Z"
+            }
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "policy_id": "B-P101",
+          "customer": "Panadería La Espiga",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P102",
+          "customer": "Taller Mecánico Los Pinos",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P103",
+          "customer": "Papelería El Cuaderno",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P104",
+          "customer": "Distribuidora Sierra Madre",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P105",
+          "customer": "Clínica Dental Sonrisa",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P106",
+          "customer": "Ferretería Hermanos Benítez",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P107",
+          "customer": "Transportes Altiplano",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P108",
+          "customer": "Lavandería Azul Cielo",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P109",
+          "customer": "Floristería Las Dalias",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P110",
+          "customer": "Escuela de Idiomas Horizonte",
+          "currency": "UDI"
+        },
+        {
+          "policy_id": "B-P111",
+          "customer": "Muebles Rústicos del Valle",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P112",
+          "customer": "Gimnasio Fuerza Norte",
+          "currency": "USD"
+        }
+      ]
+    },
+    "birch": {
+      "name": "Birch",
+      "receipts": [
+        {
+          "receipt_id": "B-R101",
+          "policy_id": "B-P101",
+          "customer": "Mercearia Dois Irmãos",
+          "amount": "760.00",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "760.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R102",
+          "policy_id": "B-P102",
+          "customer": "Auto Peças Nova Era",
+          "amount": "80.00",
+          "currency": "USD",
+          "due_date": "2026-11-01",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "80.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R103",
+          "policy_id": "B-P103",
+          "customer": "Pet Shop Cantinho Feliz",
+          "amount": "80.00",
+          "currency": "USD",
+          "due_date": "2026-11-09",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "80.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R104",
+          "policy_id": "B-P104",
+          "customer": "Distribuidora Planalto",
+          "amount": "90.00",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "90.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R105",
+          "policy_id": "B-P105",
+          "customer": "Clínica Odonto Vida",
+          "amount": "100.00",
+          "currency": "USD",
+          "due_date": "2026-11-10",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "100.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R106",
+          "policy_id": "B-P106",
+          "customer": "Construtora Pedra Alta",
+          "amount": "110.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "paid",
+          "paid_on": "2026-11-05",
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "110.00",
+              "status": "paid",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R107",
+          "policy_id": "B-P107",
+          "customer": "Pousada do Lago",
+          "amount": "135.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 2,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "120.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            },
+            {
+              "revision": 2,
+              "amount": "135.00",
+              "status": "pending",
+              "observed_at": "2026-11-10T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R108",
+          "policy_id": "B-P108",
+          "customer": "Lavanderia Brisa Limpa",
+          "amount": "130.00",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "130.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R109",
+          "policy_id": "B-P109",
+          "customer": "Sorveteria Gelato Sul",
+          "amount": "140.00",
+          "currency": "USD",
+          "due_date": "2026-09-15",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "140.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R110",
+          "policy_id": "B-P110",
+          "customer": "Colégio Pequeno Cientista",
+          "amount": "150.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "pending",
+          "paid_on": null,
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "150.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R111",
+          "policy_id": "B-P111",
+          "customer": "Marcenaria Tronco Forte",
+          "amount": "160.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "paid",
+          "paid_on": "2026-11-05",
+          "revision": 1,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "160.00",
+              "status": "paid",
+              "observed_at": "2026-11-09T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "receipt_id": "B-R112",
+          "policy_id": "B-P112",
+          "customer": "Academia Corpo em Ação",
+          "amount": "170.00",
+          "currency": "USD",
+          "due_date": "2026-11-20",
+          "status": "paid",
+          "paid_on": "2026-11-10",
+          "revision": 2,
+          "revisions": [
+            {
+              "revision": 1,
+              "amount": "170.00",
+              "status": "pending",
+              "observed_at": "2026-11-09T15:00:00Z"
+            },
+            {
+              "revision": 2,
+              "amount": "170.00",
+              "status": "paid",
+              "observed_at": "2026-11-10T14:30:00Z"
+            }
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "policy_id": "B-P101",
+          "customer": "Mercearia Dois Irmãos",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P102",
+          "customer": "Auto Peças Nova Era",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P103",
+          "customer": "Pet Shop Cantinho Feliz",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P104",
+          "customer": "Distribuidora Planalto",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P105",
+          "customer": "Clínica Odonto Vida",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P106",
+          "customer": "Construtora Pedra Alta",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P107",
+          "customer": "Pousada do Lago",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P108",
+          "customer": "Lavanderia Brisa Limpa",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P109",
+          "customer": "Sorveteria Gelato Sul",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P110",
+          "customer": "Colégio Pequeno Cientista",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P111",
+          "customer": "Marcenaria Tronco Forte",
+          "currency": "USD"
+        },
+        {
+          "policy_id": "B-P112",
+          "customer": "Academia Corpo em Ação",
+          "currency": "USD"
+        }
+      ]
+    }
+  }
+}
