@@ -33,6 +33,7 @@ export function summary(rows: Receipt[]) {
   return {
     receipts: rows.length,
     overdue: rows.filter(row => row.status === 'Overdue').length,
+    due: rows.filter(row => row.status === 'Due').length,
     confirmedPaid: rows.filter(row => row.status === 'Paid').length,
     needsReview: rows.filter(row =>
       ['Reconciliation', 'Reversed', 'Unknown'].includes(row.status)

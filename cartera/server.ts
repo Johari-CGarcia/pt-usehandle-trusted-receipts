@@ -115,8 +115,21 @@ export const server = createServer(async (req, res) => {
     return;
   }
   if (url.pathname.startsWith('/api/')) {
-    const account = url.searchParams.get('broker') || broker;
-    const selected = selectRows(rows, account, url.searchParams.get('status') || '', url.searchParams.get('carrier') || '');
+    const requestedBroker = url.searchParams.get('broker');
+
+    if (requestedBroker && requestedBroker !== broker) {
+      json(403, { error: 'forbidden' });
+      return;
+    }
+
+    const account = broker;
+
+    const selected = selectRows(
+      rows,
+      account,
+      url.searchParams.get('status') || '',
+      url.searchParams.get('carrier') || '',
+    );
     if (url.pathname === '/api/receipts') json(200, { broker: account, receipts: selected });
     else if (url.pathname === '/api/summary') json(200, summary(selected));
     else if (url.pathname === '/api/calls') json(200, { broker: account, calls: callList(selected) });
@@ -139,6 +152,7 @@ export const server = createServer(async (req, res) => {
   const cards = `<dl class="summary">
 <div><dt>Receipts</dt><dd>${totals.receipts}</dd></div>
 <div><dt>Overdue</dt><dd>${totals.overdue}</dd></div>
+<div><dt>Due</dt><dd>${totals.due}</dd></div>
 <div><dt>Confirmed paid</dt><dd>${totals.confirmedPaid}</dd></div>
 <div><dt>Needs review</dt><dd>${totals.needsReview}</dd></div>
 </dl>`;
