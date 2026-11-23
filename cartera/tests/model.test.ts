@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectRows, readSnapshot, displayDate } from '../model.ts';
@@ -90,4 +91,103 @@ test('Brújula imports the highest receipt revision', () => {
   assert.equal(receipt.receiptId, 'B-R107');
   assert.equal(receipt.revision, 2);
   assert.equal(receipt.amount, 135);
+});
+
+test('Aurora imports duplicate receipt rows only once per broker', () => {
+  const csv = readFileSync(
+    new URL('../../fixtures/aurora/receipts-2026-11-10.csv', import.meta.url),
+    'utf8',
+  );
+
+  const aurora = parseCSV(csv, ';');
+
+  const portal = {
+    source_as_of: '2026-11-10T15:00:00Z',
+    brokers: {
+      alder: { receipts: [] },
+      birch: { receipts: [] },
+    },
+  };
+
+  const receipts = buildSnapshot(portal, aurora, [], []);
+
+  const alder = receipts.filter(
+    row => row.broker === 'alder' &&
+      row.carrier === 'Aurora' &&
+      row.receiptId === 'A-R106',
+  );
+
+  const birch = receipts.filter(
+    row => row.broker === 'birch' &&
+      row.carrier === 'Aurora' &&
+      row.receiptId === 'A-R106',
+  );
+
+  assert.equal(alder.length, 1);
+  assert.equal(alder[0].amount, 220);
+  assert.equal(alder[0].revision, 1);
+
+  assert.equal(birch.length, 1);
+  assert.equal(birch[0].customer, 'Cooperativa Vale Verde');
+});
+
+test('Aurora selects the highest revision regardless of row order', () => {
+  const csv = readFileSync(
+    new URL('../../fixtures/aurora/receipts-2026-11-10.csv', import.meta.url),
+    'utf8',
+  );
+
+  const original = parseCSV(csv, ';').find(
+    row => row.corretora === 'alder' && row.id_cobranca === 'A-R106',
+  );
+
+  assert.ok(original);
+
+  const older = { ...original, revisao: '1', valor_parcela: '220,00' };
+  const newer = { ...original, revisao: '2', valor_parcela: '250,00' };
+
+  const portal = {
+    source_as_of: '2026-11-10T15:00:00Z',
+    brokers: {
+      alder: { receipts: [] },
+      birch: { receipts: [] },
+    },
+  };
+
+  // The older revision arrives after the newer one.
+  const receipts = buildSnapshot(portal, [newer, older], [], []);
+
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].revision, 2);
+  assert.equal(receipts[0].amount, 250);
+});
+test('Aurora rejects conflicting rows with the same revision', () => {
+  const csv = readFileSync(
+    new URL('../../fixtures/aurora/receipts-2026-11-10.csv', import.meta.url),
+    'utf8',
+  );
+
+  const original = parseCSV(csv, ';').find(
+    row => row.corretora === 'alder' && row.id_cobranca === 'A-R106',
+  );
+
+  assert.ok(original);
+
+  const conflicting = {
+    ...original,
+    valor_parcela: '250,00',
+  };
+
+  const portal = {
+    source_as_of: '2026-11-10T15:00:00Z',
+    brokers: {
+      alder: { receipts: [] },
+      birch: { receipts: [] },
+    },
+  };
+
+  assert.throws(
+    () => buildSnapshot(portal, [original, conflicting], [], []),
+    /Conflicting Aurora rows/,
+  );
 });

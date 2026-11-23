@@ -136,7 +136,33 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
       });
     }
   }
+  // Keep one Aurora receipt per broker and receipt ID.
+  const latestAurora = new Map<string, CSVRow>();
+
   for (const row of aurora) {
+    const key = JSON.stringify([row.corretora, row.id_cobranca]);
+    const previous = latestAurora.get(key);
+
+    if (!previous) {
+      latestAurora.set(key, row);
+      continue;
+    }
+
+    const currentRevision = Number(row.revisao);
+    const previousRevision = Number(previous.revisao);
+
+    if (currentRevision > previousRevision) {
+      latestAurora.set(key, row);
+    } else if (
+      currentRevision === previousRevision &&
+      JSON.stringify(row) !== JSON.stringify(previous)
+    ) {
+      throw new Error(
+        `Conflicting Aurora rows for ${key} at revision ${row.revisao}`,
+      );
+    }
+  }
+  for (const row of latestAurora.values()) {
     const [day, month, year] = row.vencimento.split('/');
     const dueDate = `${year}-${month}-${day}`;
     const contact = contacts.find(item =>
