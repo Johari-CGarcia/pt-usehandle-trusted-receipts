@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { selectRows, readSnapshot, displayDate } from '../model.ts';
-import { parseCSV, statusOf, buildSnapshot } from '../import.ts';
+import { selectRows, readSnapshot, displayDate, summary } from '../model.ts';
+import { parseCSV, statusOf, buildSnapshot, getAuroraExportDate } from '../import.ts';
 
 test('snapshot has both broker workspaces', () => {
   const rows = readSnapshot();
@@ -91,6 +91,7 @@ test('Brújula imports the highest receipt revision', () => {
   assert.equal(receipt.receiptId, 'B-R107');
   assert.equal(receipt.revision, 2);
   assert.equal(receipt.amount, 135);
+  assert.equal(receipt.observedAt, '2026-11-10T15:00:00Z');
 });
 
 test('Aurora imports duplicate receipt rows only once per broker', () => {
@@ -190,4 +191,148 @@ test('Aurora rejects conflicting rows with the same revision', () => {
     () => buildSnapshot(portal, [original, conflicting], [], []),
     /Conflicting Aurora rows/,
   );
+});
+test('Aurora receipts preserve export coverage metadata', () => {
+  const csv = readFileSync(
+    new URL('../../fixtures/aurora/receipts-2026-11-10.csv', import.meta.url),
+    'utf8',
+  );
+
+  const aurora = parseCSV(csv, ';');
+
+  const portal = {
+    source_as_of: '2026-11-10T15:00:00Z',
+    brokers: {
+      alder: { receipts: [] },
+      birch: { receipts: [] },
+    },
+  };
+
+  const receipts = buildSnapshot(
+    portal,
+    aurora,
+    [],
+    [],
+    { auroraExportDate: '2026-11-10' },
+  );
+
+  const receipt = receipts.find(
+    row =>
+      row.broker === 'alder' &&
+      row.carrier === 'Aurora' &&
+      row.receiptId === 'A-R101',
+  );
+
+  assert.ok(receipt);
+  assert.equal(receipt.coverageThrough, '2026-11-09');
+});
+test('Aurora export date is extracted from filename', () => {
+  assert.equal(
+    getAuroraExportDate('fixtures/aurora/receipts-2026-11-09.csv'),
+    '2026-11-09',
+  );
+
+  assert.equal(
+    getAuroraExportDate('fixtures/aurora/receipts-2026-11-10.csv'),
+    '2026-11-10',
+  );
+});
+test('Aurora rejects invalid export filenames and dates', () => {
+  assert.throws(
+    () => getAuroraExportDate('fixtures/aurora/receipts.csv'),
+    /Invalid Aurora export filename/,
+  );
+
+  assert.throws(
+    () => getAuroraExportDate('fixtures/aurora/receipts-2026-02-30.csv'),
+    /Invalid Aurora export date/,
+  );
+});
+test('Brújula preserves UDI amounts and unknown amounts', () => {
+  const portal = {
+    source_as_of: '2026-11-10T15:00:00Z',
+    brokers: {
+      alder: {
+        receipts: [
+          {
+            receipt_id: 'B-UDI',
+            policy_id: 'P-UDI',
+            customer: 'UDI customer',
+            amount: '1500.00',
+            currency: 'UDI',
+            due_date: '2026-11-20',
+            status: 'pending',
+            paid_on: null,
+            revision: 1,
+            revisions: [],
+          },
+          {
+            receipt_id: 'B-TBD',
+            policy_id: 'P-TBD',
+            customer: 'Unknown amount customer',
+            amount: 'TBD',
+            currency: 'USD',
+            due_date: '2026-11-20',
+            status: 'pending',
+            paid_on: null,
+            revision: 1,
+            revisions: [],
+          },
+        ],
+      },
+      birch: { receipts: [] },
+    },
+  };
+
+  const receipts = buildSnapshot(portal, [], [], []);
+  const udi = receipts.find(row => row.receiptId === 'B-UDI');
+  const unknown = receipts.find(row => row.receiptId === 'B-TBD');
+
+  assert.ok(udi);
+  assert.ok(unknown);
+
+  assert.equal(udi.amount, 1500);
+  assert.equal(udi.currency, 'UDI');
+
+  assert.equal(unknown.amount, null);
+  assert.equal(unknown.currency, 'USD');
+});
+test('summary counts trusted states without mixing currencies', () => {
+  const portal = {
+    source_as_of: '2026-11-10T15:00:00Z',
+    brokers: {
+      alder: { receipts: [] },
+      birch: { receipts: [] },
+    },
+  };
+
+  const csv = readFileSync(
+    new URL('../../fixtures/aurora/receipts-2026-11-10.csv', import.meta.url),
+    'utf8',
+  );
+
+  const rows = buildSnapshot(portal, parseCSV(csv, ';'), [], [], {
+    auroraExportDate: '2026-11-10',
+  });
+
+  const totals = summary(rows);
+
+  assert.equal(totals.receipts, rows.length);
+  assert.equal(
+    totals.confirmedPaid,
+    rows.filter(row => row.status === 'Paid').length,
+  );
+  assert.equal(
+    totals.overdue,
+    rows.filter(row => row.status === 'Overdue').length,
+  );
+  assert.equal(
+    totals.needsReview,
+    rows.filter(row =>
+      ['Reconciliation', 'Reversed', 'Unknown'].includes(row.status),
+    ).length,
+  );
+
+  assert.equal('outstanding' in totals, false);
+  assert.equal('collected' in totals, false);
 });

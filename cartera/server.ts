@@ -137,9 +137,11 @@ export const server = createServer(async (req, res) => {
   const all = selectRows(rows, broker);
   const totals = summary(selected);
   const cards = `<dl class="summary">
-<div><dt>Receipts</dt><dd>${totals.receipts}</dd></div><div><dt>Overdue</dt><dd>${totals.overdue}</dd></div>
-<div><dt>Outstanding</dt><dd>${money(totals.outstanding, 'USD', broker)}</dd></div>
-<div><dt>Collected</dt><dd>${money(totals.collected, 'USD', broker)}</dd></div></dl>`;
+<div><dt>Receipts</dt><dd>${totals.receipts}</dd></div>
+<div><dt>Overdue</dt><dd>${totals.overdue}</dd></div>
+<div><dt>Confirmed paid</dt><dd>${totals.confirmedPaid}</dd></div>
+<div><dt>Needs review</dt><dd>${totals.needsReview}</dd></div>
+</dl>`;
   const isCalls = url.pathname === '/calls';
   const body = `<div class="heading"><div><p>${broker === 'alder' ? 'Alder' : 'Birch'} · Broker workspace</p>
 <h1>${isCalls ? 'Call list' : 'Receipts'}</h1></div><a href="/api/receipts?broker=${broker}">JSON API</a></div>

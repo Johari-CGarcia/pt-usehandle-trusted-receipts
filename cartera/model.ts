@@ -12,12 +12,14 @@ export type Receipt = {
   receiptId: string;
   policyId: string;
   customer: string;
-  amount: number;
+  amount: number | null;
   currency: string;
   dueDate: string;
   status: string;
   phone: string;
   revision: number;
+  observedAt?: string;
+  coverageThrough?: string;
   sourceStatus?: string;
   paidOn?: string | null;
 };
@@ -30,9 +32,11 @@ export function selectRows(rows: Receipt[], broker: string, status = '', carrier
 export function summary(rows: Receipt[]) {
   return {
     receipts: rows.length,
-    overdue: rows.filter(row => row.status !== 'Paid' && row.dueDate <= TODAY).length,
-    outstanding: Math.round(rows.filter(row => row.status !== 'Paid').reduce((sum, row) => sum + row.amount, 0) * 100) / 100,
-    collected: Math.round(rows.filter(row => row.status === 'Paid').reduce((sum, row) => sum + row.amount, 0) * 100) / 100,
+    overdue: rows.filter(row => row.status === 'Overdue').length,
+    confirmedPaid: rows.filter(row => row.status === 'Paid').length,
+    needsReview: rows.filter(row =>
+      ['Reconciliation', 'Reversed', 'Unknown'].includes(row.status)
+    ).length,
   };
 }
 export function callList(rows: Receipt[]) {
@@ -43,6 +47,25 @@ export function displayDate(value: string, broker: Broker): string {
     timeZone: BROKERS[broker].timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(new Date(value));
 }
-export function money(value: number, currency: string, broker: Broker): string {
-  return new Intl.NumberFormat(BROKERS[broker].locale, { style: 'currency', currency, currencyDisplay: 'code' }).format(value);
+export function money(
+  value: number | null,
+  currency: string,
+  broker: Broker,
+): string {
+  if (value === null) {
+    return 'Amount unavailable';
+  }
+
+  if (currency === 'UDI') {
+    return `${new Intl.NumberFormat(BROKERS[broker].locale, {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2,
+    }).format(value)} UDI`;
+  }
+
+  return new Intl.NumberFormat(BROKERS[broker].locale, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'code',
+  }).format(value);
 }

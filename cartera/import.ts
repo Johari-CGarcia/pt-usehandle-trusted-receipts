@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { TODAY } from './model.ts';
 import type { Broker, Receipt } from './model.ts';
@@ -26,6 +26,32 @@ type StatusInput = {
   sourceStatus: string;
   dueDate: string;
 };
+type ImportOptions = {
+  auroraExportDate?: string;
+};
+
+// Extract and validate the export date from Aurora's filename.
+export function getAuroraExportDate(filePath: string): string {
+  const match = basename(filePath).match(
+    /^receipts-(\d{4}-\d{2}-\d{2})\.csv$/,
+  );
+
+  if (!match) {
+    throw new Error(`Invalid Aurora export filename: ${filePath}`);
+  }
+
+  const date = match[1];
+  const parsed = new Date(`${date}T00:00:00Z`);
+
+  if (
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== date
+  ) {
+    throw new Error(`Invalid Aurora export date: ${date}`);
+  }
+
+  return date;
+}
 
 export function parseCSV(text: string, delimiter = ','): CSVRow[] {
   const records: string[][] = [];
@@ -96,9 +122,7 @@ export function statusOf({
   return TODAY > lastPaymentDay ? 'Overdue' : 'Due';
 }
 
-const currencyOf = (code: string) => (code === 'BRL' ? 'BRL' : 'USD');
-
-export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow[], notes: CSVRow[]): Receipt[] {
+export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow[], notes: CSVRow[], options: ImportOptions = {}): Receipt[] {
   const output: Receipt[] = [];
   for (const broker of ['alder', 'birch'] as Broker[]) {
     for (const source of portal.brokers[broker].receipts) {
@@ -121,8 +145,8 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
         receiptId: row.receipt_id,
         policyId: row.policy_id,
         customer: row.customer,
-        amount: Number(row.amount) || 0,
-        currency: currencyOf(row.currency),
+        amount: row.amount === 'TBD' ? null : Number(row.amount),
+        currency: row.currency,
         dueDate: row.due_date,
         status: statusOf({
           carrier: 'Brújula',
@@ -131,11 +155,24 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
         }),
         phone: contact?.phone || '',
         revision: row.revision,
+        observedAt: latestRevision?.observed_at ?? portal.source_as_of,
         sourceStatus: row.status,
         paidOn: row.paid_on,
       });
     }
   }
+
+  // Aurora exports cover payments through the previous calendar day.
+  const coverageThrough = options.auroraExportDate
+    ? new Date(`${options.auroraExportDate}T00:00:00Z`)
+    : null;
+
+  coverageThrough?.setUTCDate(coverageThrough.getUTCDate() - 1);
+
+  const auroraCoverageThrough = coverageThrough
+    ? coverageThrough.toISOString().slice(0, 10)
+    : undefined;
+
   // Keep one Aurora receipt per broker and receipt ID.
   const latestAurora = new Map<string, CSVRow>();
 
@@ -184,6 +221,7 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
       }),
       phone: contact?.phone || '',
       revision: Number(row.revisao),
+      coverageThrough: auroraCoverageThrough,
       sourceStatus: row.status_cobranca,
       paidOn: row.data_pagamento || null,
     });
@@ -195,11 +233,19 @@ export function main(args = process.argv.slice(2)) {
   const option = (name: string, fallback: string) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
   const read = (name: string) => readFileSync(resolve(name), 'utf8');
   const portal: Portal = JSON.parse(read(option('--portal', 'lab/brujula-2026-11-09.json')));
+  const auroraFile = option(
+    '--aurora',
+    'fixtures/aurora/receipts-2026-11-09.csv',
+  );
+
+  const auroraExportDate = getAuroraExportDate(auroraFile);
+
   const receipts = buildSnapshot(
     portal,
-    parseCSV(read(option('--aurora', 'fixtures/aurora/receipts-2026-11-09.csv')), ';'),
+    parseCSV(read(auroraFile), ';'),
     parseCSV(read('fixtures/crm/contacts.csv')),
     parseCSV(read('fixtures/crm/notes.csv')),
+    { auroraExportDate },
   );
   const output = option('--output', new URL('./data/snapshot.json', import.meta.url).pathname);
   // The snapshot timestamp follows the portal observation, not wall-clock execution.
