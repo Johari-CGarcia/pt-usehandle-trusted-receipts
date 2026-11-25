@@ -13,6 +13,7 @@
       "status": "Overdue",
       "phone": "+525500001001",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -25,9 +26,10 @@
       "amount": 80,
       "currency": "USD",
       "dueDate": "2026-11-01",
-      "status": "Paid",
+      "status": "Due",
       "phone": "+525500001002",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -40,9 +42,10 @@
       "amount": 80,
       "currency": "USD",
       "dueDate": "2026-11-09",
-      "status": "Overdue",
+      "status": "Due",
       "phone": "+525500001003",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -52,12 +55,13 @@
       "receiptId": "B-R104",
       "policyId": "B-P104",
       "customer": "Distribuidora Sierra Madre",
-      "amount": 0,
+      "amount": null,
       "currency": "USD",
       "dueDate": "2026-09-15",
       "status": "Overdue",
       "phone": "+525500001004",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -73,6 +77,7 @@
       "status": "Due",
       "phone": "+525500001005",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -88,6 +93,7 @@
       "status": "Paid",
       "phone": "+525500001006",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "paid",
       "paidOn": "2026-11-05"
     },
@@ -103,6 +109,7 @@
       "status": "Due",
       "phone": "+525500001007",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -118,6 +125,7 @@
       "status": "Overdue",
       "phone": "",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -133,6 +141,7 @@
       "status": "Overdue",
       "phone": "ask office",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -143,11 +152,12 @@
       "policyId": "B-P110",
       "customer": "Escuela de Idiomas Horizonte",
       "amount": 150,
-      "currency": "USD",
+      "currency": "UDI",
       "dueDate": "2026-11-20",
       "status": "Due",
       "phone": "+525500001010",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -163,6 +173,7 @@
       "status": "Paid",
       "phone": "+525500001011",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "paid",
       "paidOn": "2026-11-05"
     },
@@ -178,6 +189,7 @@
       "status": "Due",
       "phone": "+525500001012",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -193,6 +205,7 @@
       "status": "Overdue",
       "phone": "+5511900001001",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -205,9 +218,10 @@
       "amount": 80,
       "currency": "USD",
       "dueDate": "2026-11-01",
-      "status": "Paid",
+      "status": "Due",
       "phone": "+5511900001002",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -220,9 +234,10 @@
       "amount": 80,
       "currency": "USD",
       "dueDate": "2026-11-09",
-      "status": "Overdue",
+      "status": "Due",
       "phone": "+5511900001003",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -238,6 +253,7 @@
       "status": "Overdue",
       "phone": "+5511900001004",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -253,6 +269,7 @@
       "status": "Due",
       "phone": "+5511900001005",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -268,6 +285,7 @@
       "status": "Paid",
       "phone": "+5511900001006",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "paid",
       "paidOn": "2026-11-05"
     },
@@ -283,6 +301,7 @@
       "status": "Due",
       "phone": "+5511900001007",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -298,6 +317,7 @@
       "status": "Overdue",
       "phone": "",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -313,6 +333,7 @@
       "status": "Overdue",
       "phone": "ask office",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -328,6 +349,7 @@
       "status": "Due",
       "phone": "+5511900001010",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -343,6 +365,7 @@
       "status": "Paid",
       "phone": "+5511900001011",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "paid",
       "paidOn": "2026-11-05"
     },
@@ -358,6 +381,7 @@
       "status": "Due",
       "phone": "+5511900001012",
       "revision": 1,
+      "observedAt": "2026-11-09T15:00:00Z",
       "sourceStatus": "pending",
       "paidOn": null
     },
@@ -373,6 +397,7 @@
       "status": "Overdue",
       "phone": "+525500002001",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -388,6 +413,7 @@
       "status": "Paid",
       "phone": "+525500002002",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "LIQUIDADO",
       "paidOn": "05/11/2026"
     },
@@ -403,6 +429,7 @@
       "status": "Due",
       "phone": "+525500002003",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -418,6 +445,7 @@
       "status": "Due",
       "phone": "+525500002004",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -433,6 +461,7 @@
       "status": "Due",
       "phone": "+525500002005",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -448,21 +477,7 @@
       "status": "Overdue",
       "phone": "+525500002006",
       "revision": 1,
-      "sourceStatus": "EM_ABERTO",
-      "paidOn": null
-    },
-    {
-      "broker": "alder",
-      "carrier": "Aurora",
-      "receiptId": "A-R106",
-      "policyId": "A-P106",
-      "customer": "Armazém Costa Verde",
-      "amount": 220,
-      "currency": "BRL",
-      "dueDate": "2026-09-25",
-      "status": "Overdue",
-      "phone": "+525500002006",
-      "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -478,6 +493,7 @@
       "status": "Paid",
       "phone": "+525500002007",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "LIQUIDADO",
       "paidOn": "05/11/2026"
     },
@@ -493,6 +509,7 @@
       "status": "Overdue",
       "phone": "+525500002008",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -505,9 +522,10 @@
       "amount": 280,
       "currency": "BRL",
       "dueDate": "2026-11-20",
-      "status": "Due",
+      "status": "Reversed",
       "phone": "+525500002009",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "ESTORNADO",
       "paidOn": null
     },
@@ -520,9 +538,10 @@
       "amount": 300,
       "currency": "BRL",
       "dueDate": "2026-11-08",
-      "status": "Overdue",
+      "status": "Reconciliation",
       "phone": "+525500002010",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_CONCILIACAO",
       "paidOn": "08/11/2026"
     },
@@ -538,6 +557,7 @@
       "status": "Paid",
       "phone": "+525500002011",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "LIQUIDADO",
       "paidOn": "05/11/2026"
     },
@@ -553,6 +573,7 @@
       "status": "Due",
       "phone": "+525500002012",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -568,6 +589,7 @@
       "status": "Overdue",
       "phone": "+5511900002001",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -583,6 +605,7 @@
       "status": "Paid",
       "phone": "+5511900002002",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "LIQUIDADO",
       "paidOn": "05/11/2026"
     },
@@ -598,6 +621,7 @@
       "status": "Due",
       "phone": "+5511900002003",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -613,6 +637,7 @@
       "status": "Due",
       "phone": "+5511900002004",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -628,6 +653,7 @@
       "status": "Due",
       "phone": "+5511900002005",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -643,6 +669,7 @@
       "status": "Overdue",
       "phone": "+5511900002006",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -658,6 +685,7 @@
       "status": "Paid",
       "phone": "+5511900002007",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "LIQUIDADO",
       "paidOn": "05/11/2026"
     },
@@ -673,6 +701,7 @@
       "status": "Overdue",
       "phone": "+5511900002008",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     },
@@ -685,9 +714,10 @@
       "amount": 280,
       "currency": "BRL",
       "dueDate": "2026-11-20",
-      "status": "Due",
+      "status": "Reversed",
       "phone": "+5511900002009",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "ESTORNADO",
       "paidOn": null
     },
@@ -700,9 +730,10 @@
       "amount": 300,
       "currency": "BRL",
       "dueDate": "2026-11-08",
-      "status": "Overdue",
+      "status": "Reconciliation",
       "phone": "+5511900002010",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_CONCILIACAO",
       "paidOn": "08/11/2026"
     },
@@ -718,6 +749,7 @@
       "status": "Paid",
       "phone": "+5511900002011",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "LIQUIDADO",
       "paidOn": "05/11/2026"
     },
@@ -733,6 +765,7 @@
       "status": "Due",
       "phone": "+5511900002012",
       "revision": 1,
+      "coverageThrough": "2026-11-08",
       "sourceStatus": "EM_ABERTO",
       "paidOn": null
     }

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { BROKERS, CLOCK, readSnapshot, selectRows, summary, callList, displayDate, money } from './model.ts';
+import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, summary, callList, displayDate, money } from './model.ts';
 import type { Broker, Receipt } from './model.ts';
 
 const rows = readSnapshot();
@@ -35,7 +35,15 @@ function receiptRow(row: Receipt, broker: Broker, calls: boolean) {
   const action = calls ? `
 <td>${escape(row.phone || '—')}</td><td><a href="tel:${escape(encodeURIComponent(row.phone))}">Call</a></td>` : '';
   return `<tr data-receipt="${escape(row.receiptId)}">
-<td>${escape(row.receiptId)}</td><td>${escape(row.customer)}</td><td>${escape(row.carrier)}</td><td>${escape(row.policyId)}</td>
+<td>
+  <a href="/receipt?${new URLSearchParams({
+    carrier: row.carrier,
+    receiptId: row.receiptId,
+  }).toString()}">
+    ${escape(row.receiptId)}
+  </a>
+</td>
+<td>${escape(row.customer)}</td><td>${escape(row.carrier)}</td><td>${escape(row.policyId)}</td>
 <td data-field="dueDate">${escape(displayDate(row.dueDate, broker))}</td>
 <td class="amount">${escape(money(row.amount, row.currency, broker))}</td>
 <td><span class="state ${row.status.toLowerCase()}">${row.status}</span></td>${action}</tr>`;
@@ -54,6 +62,61 @@ function table(items: Receipt[], broker: Broker, calls = false) {
 function filterSelect(name: string, values: string[], current: string) {
   const options = values.map(value => `<option${value === current ? ' selected' : ''}>${escape(value)}</option>`).join('');
   return `<label>${name}<select name="${name.toLowerCase()}"><option value="">All</option>${options}</select></label>`;
+}
+
+
+function receiptDetail(row: Receipt, broker: Broker): string {
+  const evidence = row.coverageThrough
+    ? `Aurora export covers payments through ${row.coverageThrough}. Payments after this date may not be reflected yet.`
+    : row.observedAt
+      ? `Brújula receipt revision observed at ${row.observedAt}.`
+      : 'Source observation time unavailable.';
+
+  const explanation = row.status === 'Paid'
+    ? 'Payment confirmed by the carrier.'
+    : row.status === 'Overdue'
+      ? 'Receipt is overdue under the carrier rules. Check the source coverage before contacting the customer.'
+      : row.status === 'Due'
+        ? 'Payment is still open under the carrier rules.'
+        : 'Carrier status requires review before taking action.';
+
+  const fields = [
+    ['Receipt', row.receiptId],
+    ['Customer', row.customer],
+    ['Carrier', row.carrier],
+    ['Policy', row.policyId],
+    ['Amount', money(row.amount, row.currency, broker)],
+    ['Due date', row.dueDate],
+    ['Normalized status', row.status],
+    ['Carrier status', row.sourceStatus || 'Unavailable'],
+    ['Revision', String(row.revision)],
+    ['Payment date', row.paidOn || 'Not supplied'],
+  ];
+
+  const details = fields.map(([label, value]) =>
+    `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`
+  ).join('');
+
+  return `
+    <div class="heading">
+      <div>
+        <p>${escape(row.carrier)} · ${escape(row.policyId)}</p>
+        <h1>Receipt ${escape(row.receiptId)}</h1>
+      </div>
+      <a href="/receipts">Back to receipts</a>
+    </div>
+
+    <section aria-labelledby="receipt-information">
+      <h2 id="receipt-information">Receipt information</h2>
+      <dl class="receipt-details">${details}</dl>
+    </section>
+
+    <section class="receipt-evidence" aria-labelledby="source-evidence">
+      <h2 id="source-evidence">Carrier evidence</h2>
+      <p>${escape(evidence)}</p>
+      <p><strong>What this means:</strong> ${escape(explanation)}</p>
+    </section>
+  `;
 }
 
 export const server = createServer(async (req, res) => {
@@ -124,6 +187,26 @@ export const server = createServer(async (req, res) => {
 
     const account = broker;
 
+    if (url.pathname === '/api/receipt') {
+      const carrier = url.searchParams.get('carrier');
+      const receiptId = url.searchParams.get('receiptId');
+
+      if (!carrier || !receiptId) {
+        json(400, { error: 'missing_receipt_identity' });
+        return;
+      }
+
+      const receipt = findReceipt(rows, broker, carrier, receiptId);
+
+      if (!receipt) {
+        json(404, { error: 'receipt_not_found' });
+        return;
+      }
+
+      json(200, { receipt });
+      return;
+    };
+
     const selected = selectRows(
       rows,
       account,
@@ -138,6 +221,38 @@ export const server = createServer(async (req, res) => {
   }
   if (url.pathname === '/') {
     send(303, '', 'text/html', { 'Location': '/receipts' });
+    return;
+  }
+
+  if (url.pathname === '/receipt') {
+    const carrier = url.searchParams.get('carrier');
+    const receiptId = url.searchParams.get('receiptId');
+
+    if (!carrier || !receiptId) {
+      send(400, page(
+        'Invalid receipt',
+        '<h1>Receipt identity is incomplete.</h1>',
+        broker,
+      ));
+      return;
+    }
+
+    const receipt = findReceipt(rows, broker, carrier, receiptId);
+
+    if (!receipt) {
+      send(404, page(
+        'Receipt not found',
+        '<h1>Receipt not found.</h1>',
+        broker,
+      ));
+      return;
+    }
+
+    send(200, page(
+      `Receipt ${receipt.receiptId}`,
+      receiptDetail(receipt, broker),
+      broker,
+    ));
     return;
   }
   if (!['/receipts', '/calls'].includes(url.pathname)) {

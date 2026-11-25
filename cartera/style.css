@@ -2,3 +2,37 @@
  * Deliberate dense table; no decorative cards. Palette follows the packet family. */
 :root { --paper:#fff; --ink:#192331; --muted:#4d5968; --line:#cbd1d8; --soft:#f4f6f8; --navy:#202d3d; --focus:#315a89; --good:#205939; --due:#3d546e; --late:#8c371f; --body:"Trebuchet MS","Liberation Sans",sans-serif; --mono:"Lucida Console",monospace; }
 *{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--body)}a{color:var(--focus);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}button,input,select{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:3px;padding:7px 12px}button{cursor:pointer;background:var(--navy);color:var(--paper)}button:hover{background:var(--focus)}button:active{transform:translateY(1px)}input,select{background:var(--paper);color:var(--ink)}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}header{display:flex;align-items:center;gap:32px;border-bottom:1px solid var(--line);padding:16px 32px}header .brand{font-size:24px;font-weight:bold;text-decoration:none;color:var(--navy)}nav{display:flex;gap:20px}header form{margin-left:auto}main{padding:32px;max-width:1440px;margin:auto}h1{font-size:32px;margin:0 0 20px;line-height:1.2;overflow-wrap:anywhere}p{margin:0 0 12px}.heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.heading p,footer{color:var(--muted)}.summary{display:flex;flex-wrap:wrap;background:var(--soft);margin:0 0 24px;border-block:1px solid var(--line)}.summary>div{padding:14px 30px 14px 16px;min-width:160px}.summary dt{font-size:13px;color:var(--muted)}.summary dd{margin:0;font-size:24px;font-variant-numeric:tabular-nums}.filters{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin-bottom:24px}.filters label{display:grid;gap:4px}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}caption{text-align:left;font-size:13px;color:var(--muted);margin-bottom:12px}th{font-size:12px;color:var(--muted);background:var(--soft)}th,td{padding:10px 12px;border-bottom:1px solid var(--line)}.amount{font-variant-numeric:tabular-nums}.state{font-size:13px;font-weight:bold}.paid{color:var(--good)}.due{color:var(--due)}.overdue{color:var(--late)}.login{max-width:440px;margin:24px auto}.login form{display:grid;gap:10px}.login p{margin-top:20px}footer{padding:24px 32px;border-top:1px solid var(--line);font-size:12px}.skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;background:var(--paper);padding:10px}@media(max-width:600px){header,main,footer{padding:16px}header{gap:16px;flex-wrap:wrap}h1{font-size:28px}.heading{align-items:start;flex-direction:column;margin-bottom:16px}.summary>div{min-width:50%;padding:12px}.summary dd{font-size:20px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.receipt-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.receipt-details > div {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.receipt-details dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.receipt-details dd {
+  margin: 4px 0 0;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.receipt-evidence {
+  padding: 20px;
+  border-left: 4px solid var(--focus);
+  background: var(--soft);
+}
+
+.receipt-evidence h2 {
+  margin-top: 0;
+}

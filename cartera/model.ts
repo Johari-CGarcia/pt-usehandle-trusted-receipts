@@ -29,6 +29,18 @@ export function readSnapshot(): Receipt[] {
 export function selectRows(rows: Receipt[], broker: string, status = '', carrier = ''): Receipt[] {
   return rows.filter(row => row.broker === broker && (!status || row.status === status) && (!carrier || row.carrier === carrier));
 }
+export function findReceipt(
+  rows: Receipt[],
+  broker: Broker,
+  carrier: string,
+  receiptId: string,
+): Receipt | undefined {
+  return rows.find(row =>
+    row.broker === broker &&
+    row.carrier === carrier &&
+    row.receiptId === receiptId
+  );
+}
 export function summary(rows: Receipt[]) {
   return {
     receipts: rows.length,
