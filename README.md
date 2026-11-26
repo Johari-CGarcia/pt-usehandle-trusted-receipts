@@ -1,5 +1,20 @@
 # Product Engineer take-home: receipts brokers can trust
 
+## Submission
+
+This repository contains my Trusted Receipt Detail proof of concept.
+
+- [Run the application and reproduce the demo](cartera/README.md)
+- [Product engineering notes](DELIVERY_NOTES.md)
+- [Agent PR review and regression tests](changes/agent-pr-31/REVIEW.md)
+- [Receipt overview](screenshots/01-receipts-overview.png)
+- [A-R101 before the Aurora update](screenshots/02-receipt-before.png)
+- [A-R101 after the Aurora update](screenshots/03-receipt-after.png)
+
+The implemented feature is on the `feat/trusted-receipts` branch. The initial snapshot represents the November 9 carrier evidence; the November 10 update can be reproduced using the commands in `cartera/README.md`.
+
+---
+
 Spend **about four hours** building a small proof of concept. Choose what is worth proving. We want to see your judgment, not a prescribed implementation.
 
 **Start with** `README.md`, `cartera/README.md`, `context/requests.md` and `context/situation.md`. The [glossary](context/glossary.md) is there when you need it.
