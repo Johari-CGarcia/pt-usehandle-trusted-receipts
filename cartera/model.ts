@@ -23,6 +23,11 @@ export type Receipt = {
   sourceStatus?: string;
   paidOn?: string | null;
 };
+export type ReceiptGuidance = {
+  headline: string;
+  action: string;
+  explanation: string;
+};
 export function readSnapshot(): Receipt[] {
   return JSON.parse(readFileSync(new URL('./data/snapshot.json', import.meta.url), 'utf8')).receipts;
 }
@@ -40,6 +45,57 @@ export function findReceipt(
     row.carrier === carrier &&
     row.receiptId === receiptId
   );
+}
+export function receiptGuidance(receipt: Receipt): ReceiptGuidance {
+  switch (receipt.status) {
+    case 'Paid':
+      return {
+        headline: 'Payment confirmed',
+        action: 'No collection action needed',
+        explanation:
+          'The carrier confirms that this receipt has been paid.',
+      };
+
+    case 'Overdue':
+      return {
+        headline: 'Payment not confirmed',
+        action: 'Verify before contacting the customer',
+        explanation:
+          'The receipt is overdue under the carrier rules, but a recent payment may not yet appear in the available evidence.',
+      };
+
+    case 'Due':
+      return {
+        headline: 'Payment still open',
+        action: 'Monitor payment',
+        explanation:
+          'The receipt is still within the allowed payment period.',
+      };
+
+    case 'Reconciliation':
+      return {
+        headline: 'Payment confirmation pending',
+        action: 'Wait for carrier confirmation',
+        explanation:
+          'The carrier is reconciling this payment. It is not yet confirmed as settled.',
+      };
+
+    case 'Reversed':
+      return {
+        headline: 'Payment entry reversed',
+        action: 'Request review before taking action',
+        explanation:
+          'The carrier reversed a payment entry. The available evidence does not establish whether the receipt must be collected again.',
+      };
+
+    default:
+      return {
+        headline: 'Payment status uncertain',
+        action: 'Request verification',
+        explanation:
+          'The available carrier evidence is insufficient to determine the payment status.',
+      };
+  }
 }
 export function summary(rows: Receipt[]) {
   return {

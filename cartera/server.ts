@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, summary, callList, displayDate, money } from './model.ts';
+import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, receiptGuidance, summary, callList, displayDate, money } from './model.ts';
 import type { Broker, Receipt } from './model.ts';
 
 const rows = readSnapshot();
@@ -64,58 +64,89 @@ function filterSelect(name: string, values: string[], current: string) {
   return `<label>${name}<select name="${name.toLowerCase()}"><option value="">All</option>${options}</select></label>`;
 }
 
-
 function receiptDetail(row: Receipt, broker: Broker): string {
+  const guidance = receiptGuidance(row);
+
   const evidence = row.coverageThrough
-    ? `Aurora export covers payments through ${row.coverageThrough}. Payments after this date may not be reflected yet.`
+    ? `This carrier report covers payments through ${row.coverageThrough}. Payments after this date may not yet be reflected.`
     : row.observedAt
-      ? `Brújula receipt revision observed at ${row.observedAt}.`
-      : 'Source observation time unavailable.';
+      ? `The latest available carrier observation is from ${row.observedAt}.`
+      : 'The source observation time is unavailable.';
 
-  const explanation = row.status === 'Paid'
-    ? 'Payment confirmed by the carrier.'
-    : row.status === 'Overdue'
-      ? 'Receipt is overdue under the carrier rules. Check the source coverage before contacting the customer.'
-      : row.status === 'Due'
-        ? 'Payment is still open under the carrier rules.'
-        : 'Carrier status requires review before taking action.';
-
-  const fields = [
+  const businessFields = [
     ['Receipt', row.receiptId],
-    ['Customer', row.customer],
-    ['Carrier', row.carrier],
     ['Policy', row.policyId],
     ['Amount', money(row.amount, row.currency, broker)],
     ['Due date', row.dueDate],
-    ['Normalized status', row.status],
-    ['Carrier status', row.sourceStatus || 'Unavailable'],
-    ['Revision', String(row.revision)],
-    ['Payment date', row.paidOn || 'Not supplied'],
+    ['Payment date', row.paidOn || 'Not confirmed'],
   ];
 
-  const details = fields.map(([label, value]) =>
-    `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`
-  ).join('');
+  const technicalFields = [
+    ['Normalized status', row.status],
+    ['Original carrier status', row.sourceStatus || 'Unavailable'],
+    ['Source revision', String(row.revision)],
+    ['Coverage through', row.coverageThrough || 'Not available'],
+    ['Observed at', row.observedAt || 'Not available'],
+  ];
+
+  const renderFields = (fields: string[][]) =>
+    fields.map(([label, value]) => `
+      <div>
+        <dt>${escape(label)}</dt>
+        <dd>${escape(value)}</dd>
+      </div>
+    `).join('');
 
   return `
-    <div class="heading">
+    <div class="heading receipt-heading">
       <div>
-        <p>${escape(row.carrier)} · ${escape(row.policyId)}</p>
-        <h1>Receipt ${escape(row.receiptId)}</h1>
+        <p>${escape(row.carrier)} · Receipt ${escape(row.receiptId)}</p>
+        <h1>${escape(row.customer)}</h1>
+        <p>Policy ${escape(row.policyId)}</p>
       </div>
       <a href="/receipts">Back to receipts</a>
     </div>
 
-    <section aria-labelledby="receipt-information">
-      <h2 id="receipt-information">Receipt information</h2>
-      <dl class="receipt-details">${details}</dl>
+    <section class="payment-guidance" aria-labelledby="payment-guidance-title">
+      <div class="guidance-heading">
+        <h2 id="payment-guidance-title">${escape(guidance.headline)}</h2>
+        <span class="state ${escape(row.status.toLowerCase())}">
+          ${escape(row.status)}
+        </span>
+      </div>
+
+      <p>${escape(guidance.explanation)}</p>
+
+      <div class="guidance-action">
+        <span class="section-label">Recommended action</span>
+        <strong>${escape(guidance.action)}</strong>
+      </div>
     </section>
 
-    <section class="receipt-evidence" aria-labelledby="source-evidence">
-      <h2 id="source-evidence">Carrier evidence</h2>
-      <p>${escape(evidence)}</p>
-      <p><strong>What this means:</strong> ${escape(explanation)}</p>
+    <section aria-labelledby="receipt-information">
+      <h2 id="receipt-information">Receipt information</h2>
+      <dl class="receipt-details business-details">
+        ${renderFields(businessFields)}
+      </dl>
     </section>
+
+    <section class="source-freshness" aria-labelledby="source-freshness-title">
+      <h2 id="source-freshness-title">
+        How current is this information?
+      </h2>
+      <p>${escape(evidence)}</p>
+    </section>
+
+    <details class="technical-details">
+      <summary>View carrier technical details</summary>
+      <p>
+        Original carrier values are retained for verification.
+        They are not required to understand the recommended action.
+      </p>
+      <dl class="receipt-details">
+        ${renderFields(technicalFields)}
+      </dl>
+    </details>
   `;
 }
 

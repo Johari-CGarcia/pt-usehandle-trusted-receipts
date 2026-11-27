@@ -36,3 +36,116 @@
 .receipt-evidence h2 {
   margin-top: 0;
 }
+
+/* Broker-facing receipt guidance */
+
+.receipt-heading {
+  margin-bottom: 24px;
+}
+
+.receipt-heading h1 {
+  margin-bottom: 8px;
+}
+
+.payment-guidance {
+  padding: 24px;
+  margin-bottom: 28px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--focus);
+  background: var(--soft);
+}
+
+.guidance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.guidance-heading h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.guidance-heading .state {
+  padding: 5px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.guidance-action {
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.section-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.guidance-action strong {
+  font-size: 17px;
+}
+
+.business-details {
+  margin-bottom: 28px;
+}
+
+.source-freshness {
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+}
+
+.source-freshness h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.source-freshness p {
+  margin-bottom: 0;
+}
+
+.technical-details {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+
+.technical-details summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--focus);
+}
+
+.technical-details > p {
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.technical-details .receipt-details {
+  margin-top: 16px;
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .payment-guidance {
+    padding: 16px;
+  }
+
+  .guidance-heading h2 {
+    font-size: 21px;
+  }
+
+  .source-freshness {
+    padding: 16px;
+  }
+}

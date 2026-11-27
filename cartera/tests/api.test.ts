@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { receiptGuidance } from '../model.ts';
 
 test('API restricts receipt access to the authenticated broker', async () => {
     const port = 18780;
@@ -106,8 +107,19 @@ test('API restricts receipt access to the authenticated broker', async () => {
 
         assert.ok(html.includes(`Receipt ${receipt.receiptId}`));
         assert.ok(html.includes(receipt.customer));
+
+        assert.ok(html.includes('Recommended action'));
+        assert.ok(html.includes('How current is this information?'));
+        assert.ok(html.includes('View carrier technical details'));
+
+        assert.ok(html.includes('<details class="technical-details">'));
         assert.ok(html.includes(receipt.sourceStatus));
-        assert.ok(html.includes('Carrier evidence'));
+
+        const guidance = receiptGuidance(detailData.receipt);
+
+        assert.ok(html.includes(guidance.headline));
+        assert.ok(html.includes(guidance.action));
+        assert.ok(html.includes(guidance.explanation));
 
         const forbiddenDetail = await fetch(
             `${baseUrl}/api/receipt?${new URLSearchParams({
