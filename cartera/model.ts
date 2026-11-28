@@ -147,8 +147,11 @@ export function callList(rows: Receipt[]) {
 }
 export function displayDate(value: string, broker: Broker): string {
   return new Intl.DateTimeFormat(BROKERS[broker].locale, {
-    timeZone: BROKERS[broker].timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date(value));
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(`${value}T00:00:00Z`));
 }
 export function money(
   value: number | null,

@@ -1,7 +1,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { receiptGuidance, receiptFreshness } from '../model.ts';
+import { receiptGuidance, receiptFreshness, displayDate } from '../model.ts';
 import type { Receipt } from '../model.ts';
 
 function makeReceipt(status: string): Receipt {
@@ -139,5 +139,23 @@ test('missing freshness evidence is communicated clearly', () => {
   assert.match(
     freshness.description,
     /date .* is unknown/,
+  );
+});
+
+
+test('calendar dates do not change across broker time zones', () => {
+  assert.equal(
+    displayDate('2026-09-25', 'alder'),
+    '25/09/2026',
+  );
+
+  assert.equal(
+    displayDate('2026-11-01', 'alder'),
+    '01/11/2026',
+  );
+
+  assert.equal(
+    displayDate('2026-11-01', 'birch'),
+    '01/11/2026',
   );
 });

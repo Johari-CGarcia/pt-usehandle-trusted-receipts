@@ -73,12 +73,11 @@ function receiptDetail(row: Receipt, broker: Broker): string {
     ['Receipt', row.receiptId],
     ['Policy', row.policyId],
     ['Amount', money(row.amount, row.currency, broker)],
-    ['Due date', row.dueDate],
+    ['Due date', displayDate(row.dueDate, broker)],
     ['Payment date', row.paidOn || 'Not confirmed'],
   ];
 
   const technicalFields = [
-    ['Normalized status', row.status],
     ['Original carrier status', row.sourceStatus || 'Unavailable'],
     ['Source revision', String(row.revision)],
     ['Coverage through', row.coverageThrough || 'Not available'],
@@ -135,10 +134,6 @@ function receiptDetail(row: Receipt, broker: Broker): string {
 
     <details class="technical-details">
       <summary>View carrier technical details</summary>
-      <p>
-        Original carrier values are retained for verification.
-        They are not required to understand the recommended action.
-      </p>
       <dl class="receipt-details">
         ${renderFields(technicalFields)}
       </dl>
