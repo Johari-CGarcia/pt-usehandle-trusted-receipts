@@ -1,7 +1,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { receiptGuidance } from '../model.ts';
+import { receiptGuidance, receiptFreshness } from '../model.ts';
 import type { Receipt } from '../model.ts';
 
 function makeReceipt(status: string): Receipt {
@@ -72,4 +72,72 @@ test('unknown statuses require verification', () => {
   const guidance = receiptGuidance(makeReceipt('Unknown'));
 
   assert.equal(guidance.action, 'Request verification');
+});
+
+test('all carriers use the same freshness heading', () => {
+  const aurora = makeReceipt('Overdue');
+
+  const brujula: Receipt = {
+    ...aurora,
+    carrier: 'Brújula',
+    receiptId: 'B-R102',
+    coverageThrough: undefined,
+    observedAt: '2026-11-09',
+  };
+
+  const auroraFreshness = receiptFreshness(aurora);
+  const brujulaFreshness = receiptFreshness(brujula);
+
+  assert.equal(
+    auroraFreshness.heading,
+    'Information freshness',
+  );
+
+  assert.equal(
+    brujulaFreshness.heading,
+    'Information freshness',
+  );
+});
+
+test('freshness distinguishes coverage from observation', () => {
+  const aurora = receiptFreshness(
+    makeReceipt('Overdue'),
+  );
+
+  const brujula = receiptFreshness({
+    ...makeReceipt('Due'),
+    carrier: 'Brújula',
+    coverageThrough: undefined,
+    observedAt: '2026-11-09',
+  });
+
+  assert.match(
+    aurora.description,
+    /Payment information is available through/,
+  );
+
+  assert.match(
+    brujula.description,
+    /last observed in the carrier records/,
+  );
+
+  assert.match(
+    brujula.description,
+    /has not provided a confirmed payment coverage date/,
+  );
+});
+
+test('missing freshness evidence is communicated clearly', () => {
+  const receipt: Receipt = {
+    ...makeReceipt('Unknown'),
+    coverageThrough: undefined,
+    observedAt: undefined,
+  };
+
+  const freshness = receiptFreshness(receipt);
+
+  assert.match(
+    freshness.description,
+    /date .* is unknown/,
+  );
 });

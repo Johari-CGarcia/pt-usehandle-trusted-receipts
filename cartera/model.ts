@@ -28,6 +28,10 @@ export type ReceiptGuidance = {
   action: string;
   explanation: string;
 };
+export type ReceiptFreshness = {
+  heading: string;
+  description: string;
+};
 export function readSnapshot(): Receipt[] {
   return JSON.parse(readFileSync(new URL('./data/snapshot.json', import.meta.url), 'utf8')).receipts;
 }
@@ -96,6 +100,36 @@ export function receiptGuidance(receipt: Receipt): ReceiptGuidance {
           'The available carrier evidence is insufficient to determine the payment status.',
       };
   }
+}
+export function receiptFreshness(
+  receipt: Receipt,
+): ReceiptFreshness {
+  const heading = 'Information freshness';
+
+  if (receipt.coverageThrough) {
+    return {
+      heading,
+      description:
+        `Payment information is available through ${receipt.coverageThrough}. ` +
+        'Payments made after this date may not yet be reflected.',
+    };
+  }
+
+  if (receipt.observedAt) {
+    return {
+      heading,
+      description:
+        `This receipt was last observed in the carrier records on ${receipt.observedAt}. ` +
+        'The carrier has not provided a confirmed payment coverage date.',
+    };
+  }
+
+  return {
+    heading,
+    description:
+      'The date of the available carrier information is unknown. ' +
+      'Verify the payment status before taking action.',
+  };
 }
 export function summary(rows: Receipt[]) {
   return {

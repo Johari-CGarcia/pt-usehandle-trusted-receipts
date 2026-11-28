@@ -109,7 +109,7 @@ test('API restricts receipt access to the authenticated broker', async () => {
         assert.ok(html.includes(receipt.customer));
 
         assert.ok(html.includes('Recommended action'));
-        assert.ok(html.includes('How current is this information?'));
+        assert.ok(html.includes('Information freshness'));
         assert.ok(html.includes('View carrier technical details'));
 
         assert.ok(html.includes('<details class="technical-details">'));

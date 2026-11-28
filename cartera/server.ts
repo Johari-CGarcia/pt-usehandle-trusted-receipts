@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, receiptGuidance, summary, callList, displayDate, money } from './model.ts';
+import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, receiptGuidance, receiptFreshness, summary, callList, displayDate, money } from './model.ts';
 import type { Broker, Receipt } from './model.ts';
 
 const rows = readSnapshot();
@@ -67,11 +67,7 @@ function filterSelect(name: string, values: string[], current: string) {
 function receiptDetail(row: Receipt, broker: Broker): string {
   const guidance = receiptGuidance(row);
 
-  const evidence = row.coverageThrough
-    ? `This carrier report covers payments through ${row.coverageThrough}. Payments after this date may not yet be reflected.`
-    : row.observedAt
-      ? `The latest available carrier observation is from ${row.observedAt}.`
-      : 'The source observation time is unavailable.';
+  const freshness = receiptFreshness(row);
 
   const businessFields = [
     ['Receipt', row.receiptId],
@@ -132,9 +128,9 @@ function receiptDetail(row: Receipt, broker: Broker): string {
 
     <section class="source-freshness" aria-labelledby="source-freshness-title">
       <h2 id="source-freshness-title">
-        How current is this information?
+        ${escape(freshness.heading)}
       </h2>
-      <p>${escape(evidence)}</p>
+      <p>${escape(freshness.description)}</p>
     </section>
 
     <details class="technical-details">
