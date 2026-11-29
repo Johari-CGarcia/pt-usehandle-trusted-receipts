@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { receiptGuidance } from '../model.ts';
+import { receiptGuidance, receiptEvidence, carrierDisplayName } from '../model.ts';
 
 test('API restricts receipt access to the authenticated broker', async () => {
     const port = 18780;
@@ -66,6 +66,13 @@ test('API restricts receipt access to the authenticated broker', async () => {
 
         const allowedData = await allowed.json();
 
+        assert.ok(
+            allowedData.receipts.every(
+                (receipt: { carrier: string; carrierDisplayName: string }) =>
+                receipt.carrierDisplayName === carrierDisplayName(receipt.carrier),
+            ),
+        );
+
         assert.equal(allowedData.broker, 'alder');
         assert.ok(
             allowedData.receipts.every(
@@ -91,6 +98,21 @@ test('API restricts receipt access to the authenticated broker', async () => {
 
         const detailData = await detail.json();
 
+        assert.equal(
+            detailData.receipt.carrierDisplayName,
+            carrierDisplayName(detailData.receipt.carrier),
+        );
+
+        assert.deepEqual(
+            detailData.evidence,
+            receiptEvidence(detailData.receipt),
+        );
+
+        assert.deepEqual(
+            detailData.guidance,
+            receiptGuidance(detailData.receipt),
+        );
+
         assert.equal(detailData.receipt.broker, 'alder');
         assert.equal(detailData.receipt.carrier, receipt.carrier);
         assert.equal(detailData.receipt.receiptId, receipt.receiptId);
@@ -105,11 +127,24 @@ test('API restricts receipt access to the authenticated broker', async () => {
 
         const html = await detailPage.text();
 
+        assert.ok(html.includes(detailData.evidence.notice));
+
+        assert.ok(
+        html.includes(detailData.evidence.lastCarrierObservation),
+        );
+
+        assert.ok(
+        html.includes(detailData.evidence.paymentsCoveredThrough),
+        );
+
         assert.ok(html.includes(`Receipt ${receipt.receiptId}`));
         assert.ok(html.includes(receipt.customer));
 
         assert.ok(html.includes('Recommended action'));
-        assert.ok(html.includes('Information freshness'));
+        assert.ok(html.includes('Payment evidence'));
+        assert.ok(html.includes('Carrier payment confirmation'));
+        assert.ok(html.includes('Last carrier observation'));
+        assert.ok(html.includes('Payments covered through'));
         assert.ok(html.includes('View carrier technical details'));
 
         assert.ok(html.includes('<details class="technical-details">'));

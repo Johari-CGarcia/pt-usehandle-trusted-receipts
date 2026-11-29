@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, receiptGuidance, receiptFreshness, summary, callList, displayDate, money } from './model.ts';
+import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, receiptGuidance, receiptEvidence, summary, callList, displayDate, money, carrierDisplayName } from './model.ts';
 import type { Broker, Receipt } from './model.ts';
 
 const rows = readSnapshot();
@@ -9,6 +9,12 @@ const sessions = new Map<string, Broker>();
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value: unknown) => String(value).replace(/[&<>"']/g, character => entities[character]);
 
+function apiReceipt(row: Receipt) {
+  return {
+    ...row,
+    carrierDisplayName: carrierDisplayName(row.carrier),
+  };
+}
 function page(title: string, body: string, broker?: Broker) {
   const navigation = broker ? `
     <nav aria-label="Broker workspace"><a href="/receipts">Receipts</a><a href="/calls">Call list</a></nav>
@@ -43,7 +49,7 @@ function receiptRow(row: Receipt, broker: Broker, calls: boolean) {
     ${escape(row.receiptId)}
   </a>
 </td>
-<td>${escape(row.customer)}</td><td>${escape(row.carrier)}</td><td>${escape(row.policyId)}</td>
+<td>${escape(row.customer)}</td><td>${escape(carrierDisplayName(row.carrier))}</td><td>${escape(row.policyId)}</td>
 <td data-field="dueDate">${escape(displayDate(row.dueDate, broker))}</td>
 <td class="amount">${escape(money(row.amount, row.currency, broker))}</td>
 <td><span class="state ${row.status.toLowerCase()}">${row.status}</span></td>${action}</tr>`;
@@ -67,14 +73,19 @@ function filterSelect(name: string, values: string[], current: string) {
 function receiptDetail(row: Receipt, broker: Broker): string {
   const guidance = receiptGuidance(row);
 
-  const freshness = receiptFreshness(row);
+  const evidence = receiptEvidence(row);
 
   const businessFields = [
     ['Receipt', row.receiptId],
     ['Policy', row.policyId],
     ['Amount', money(row.amount, row.currency, broker)],
     ['Due date', displayDate(row.dueDate, broker)],
-    ['Payment date', row.paidOn || 'Not confirmed'],
+    [
+      'Payment date',
+      row.paidOn
+        ? displayDate(row.paidOn, broker)
+        : 'Not provided',
+    ],
   ];
 
   const technicalFields = [
@@ -95,7 +106,7 @@ function receiptDetail(row: Receipt, broker: Broker): string {
   return `
     <div class="heading receipt-heading">
       <div>
-        <p>${escape(row.carrier)} · Receipt ${escape(row.receiptId)}</p>
+        <p>${escape(carrierDisplayName(row.carrier))} · Receipt ${escape(row.receiptId)}</p>
         <h1>${escape(row.customer)}</h1>
         <p>Policy ${escape(row.policyId)}</p>
       </div>
@@ -125,11 +136,27 @@ function receiptDetail(row: Receipt, broker: Broker): string {
       </dl>
     </section>
 
-    <section class="source-freshness" aria-labelledby="source-freshness-title">
-      <h2 id="source-freshness-title">
-        ${escape(freshness.heading)}
-      </h2>
-      <p>${escape(freshness.description)}</p>
+    <section class="source-freshness" aria-labelledby="payment-evidence-title">
+      <h2 id="payment-evidence-title">Payment evidence</h2>
+
+      <dl class="receipt-details business-details">
+        ${renderFields([
+          [
+            'Carrier payment confirmation',
+            guidance.confirmation,
+          ],
+          [
+            'Last carrier observation',
+            evidence.lastCarrierObservation,
+          ],
+          [
+            'Payments covered through',
+            evidence.paymentsCoveredThrough,
+          ],
+        ])}
+      </dl>
+
+      <p>${escape(evidence.notice)}</p>
     </section>
 
     <details class="technical-details">
@@ -225,7 +252,11 @@ export const server = createServer(async (req, res) => {
         return;
       }
 
-      json(200, { receipt });
+      json(200, {
+        receipt: apiReceipt(receipt),
+        guidance: receiptGuidance(receipt),
+        evidence: receiptEvidence(receipt),
+      });
       return;
     };
 
@@ -235,10 +266,21 @@ export const server = createServer(async (req, res) => {
       url.searchParams.get('status') || '',
       url.searchParams.get('carrier') || '',
     );
-    if (url.pathname === '/api/receipts') json(200, { broker: account, receipts: selected });
-    else if (url.pathname === '/api/summary') json(200, summary(selected));
-    else if (url.pathname === '/api/calls') json(200, { broker: account, calls: callList(selected) });
-    else json(404, { error: 'not_found' });
+    if (url.pathname === '/api/receipts') {
+      json(200, {
+        broker: account,
+        receipts: selected.map(apiReceipt),
+      });
+    } else if (url.pathname === '/api/summary') {
+      json(200, summary(selected));
+    } else if (url.pathname === '/api/calls') {
+      json(200, {
+        broker: account,
+        calls: callList(selected).map(apiReceipt),
+      });
+    } else {
+      json(404, { error: 'not_found' });
+    }
     return;
   }
   if (url.pathname === '/') {
@@ -297,7 +339,11 @@ export const server = createServer(async (req, res) => {
   const body = `<div class="heading"><div><p>${broker === 'alder' ? 'Alder' : 'Birch'} · Broker workspace</p>
 <h1>${isCalls ? 'Call list' : 'Receipts'}</h1></div><a href="/api/receipts?broker=${broker}">JSON API</a></div>
 ${cards}<form class="filters" method="get">${filterSelect('Status', ['Paid', 'Due', 'Overdue'], status)}
-${filterSelect('Carrier', [...new Set(all.map(row => row.carrier))], carrier)}
+${filterSelect(
+  'Carrier',
+  [...new Set(all.map(row => carrierDisplayName(row.carrier)))],
+  carrierDisplayName(carrier),
+)}
 <button>Apply filters</button><a href="${url.pathname}">Clear</a></form>${table(isCalls ? callList(selected) : selected, broker, isCalls)}`;
   send(200, page('Receipts', body, broker));
 });

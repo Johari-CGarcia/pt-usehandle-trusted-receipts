@@ -24,19 +24,43 @@ export type Receipt = {
   paidOn?: string | null;
 };
 export type ReceiptGuidance = {
+  confirmation:
+    | 'Confirmed'
+    | 'Not confirmed'
+    | 'Pending confirmation'
+    | 'Requires review'
+    | 'Unknown';
   headline: string;
   action: string;
   explanation: string;
 };
-export type ReceiptFreshness = {
-  heading: string;
-  description: string;
+export type ReceiptEvidence = {
+  lastCarrierObservation: string;
+  paymentsCoveredThrough: string;
+  notice: string;
 };
+export function carrierDisplayName(carrier: string): string {
+  return carrier === 'Brujula Seguros'
+    ? 'Brújula'
+    : carrier;
+}
 export function readSnapshot(): Receipt[] {
   return JSON.parse(readFileSync(new URL('./data/snapshot.json', import.meta.url), 'utf8')).receipts;
 }
-export function selectRows(rows: Receipt[], broker: string, status = '', carrier = ''): Receipt[] {
-  return rows.filter(row => row.broker === broker && (!status || row.status === status) && (!carrier || row.carrier === carrier));
+export function selectRows(
+  rows: Receipt[],
+  broker: string,
+  status = '',
+  carrier = '',
+): Receipt[] {
+  return rows.filter(row =>
+    row.broker === broker &&
+    (!status || row.status === status) &&
+    (
+      !carrier ||
+      carrierDisplayName(row.carrier) === carrierDisplayName(carrier)
+    )
+  );
 }
 export function findReceipt(
   rows: Receipt[],
@@ -54,82 +78,58 @@ export function receiptGuidance(receipt: Receipt): ReceiptGuidance {
   switch (receipt.status) {
     case 'Paid':
       return {
+        confirmation: 'Confirmed',
         headline: 'Payment confirmed',
         action: 'No collection action needed',
         explanation:
           'The carrier confirms that this receipt has been paid.',
       };
 
-    case 'Overdue':
-      return {
-        headline: 'Payment not confirmed',
-        action: 'Verify before contacting the customer',
-        explanation:
-          'The receipt is overdue under the carrier rules, but a recent payment may not yet appear in the available evidence.',
-      };
-
     case 'Due':
       return {
-        headline: 'Payment still open',
-        action: 'Monitor payment',
+        confirmation: 'Not confirmed',
+        headline: 'Payment not confirmed',
+        action: 'Scheduled payment follow-up',
         explanation:
-          'The receipt is still within the allowed payment period.',
+          'The receipt remains within the allowed payment period.',
+      };
+
+    case 'Overdue':
+      return {
+        confirmation: 'Not confirmed',
+        headline: 'Payment not confirmed',
+        action: 'Collection follow-up',
+        explanation:
+          'The allowed payment period has ended and the available carrier evidence does not confirm payment.',
       };
 
     case 'Reconciliation':
       return {
+        confirmation: 'Pending confirmation',
         headline: 'Payment confirmation pending',
-        action: 'Wait for carrier confirmation',
+        action: 'Hold collection',
         explanation:
-          'The carrier is reconciling this payment. It is not yet confirmed as settled.',
+          'The carrier is reconciling the payment. Final settlement is not yet confirmed.',
       };
 
     case 'Reversed':
       return {
-        headline: 'Payment entry reversed',
-        action: 'Request review before taking action',
+        confirmation: 'Requires review',
+        headline: 'Payment requires review',
+        action: 'Escalate for review',
         explanation:
-          'The carrier reversed a payment entry. The available evidence does not establish whether the receipt must be collected again.',
+          'The carrier reversed a payment entry. This does not establish that another collection is required.',
       };
 
     default:
       return {
-        headline: 'Payment status uncertain',
-        action: 'Request verification',
+        confirmation: 'Unknown',
+        headline: 'Payment status unknown',
+        action: 'Escalate for verification',
         explanation:
-          'The available carrier evidence is insufficient to determine the payment status.',
+          'The available carrier evidence does not establish the payment status.',
       };
   }
-}
-export function receiptFreshness(
-  receipt: Receipt,
-): ReceiptFreshness {
-  const heading = 'Information freshness';
-
-  if (receipt.coverageThrough) {
-    return {
-      heading,
-      description:
-        `Payment information is available through ${receipt.coverageThrough}. ` +
-        'Payments made after this date may not yet be reflected.',
-    };
-  }
-
-  if (receipt.observedAt) {
-    return {
-      heading,
-      description:
-        `This receipt was last observed in the carrier records on ${receipt.observedAt}. ` +
-        'The carrier has not provided a confirmed payment coverage date.',
-    };
-  }
-
-  return {
-    heading,
-    description:
-      'The date of the available carrier information is unknown. ' +
-      'Verify the payment status before taking action.',
-  };
 }
 export function summary(rows: Receipt[]) {
   return {
@@ -174,4 +174,37 @@ export function money(
     currency,
     currencyDisplay: 'code',
   }).format(value);
+}
+export function receiptEvidence(receipt: Receipt): ReceiptEvidence {
+  const lastCarrierObservation = receipt.observedAt
+    ? displayDate(receipt.observedAt.slice(0, 10), receipt.broker)
+    : 'Not provided';
+
+  const paymentsCoveredThrough = receipt.coverageThrough
+    ? displayDate(receipt.coverageThrough, receipt.broker)
+    : 'Not provided';
+
+  let notice: string;
+
+  if (receipt.coverageThrough) {
+    notice =
+      `Carrier payment information covers payments through ` +
+      `${paymentsCoveredThrough}. ` +
+      `Later payments may not yet appear in this record.`;
+  } else if (receipt.observedAt) {
+    notice =
+      `The carrier record was last observed on ` +
+      `${lastCarrierObservation}. ` +
+      `A payment coverage date is not available in this record.`;
+  } else {
+    notice =
+      'The available record does not include an observation date ' +
+      'or a payment coverage date.';
+  }
+
+  return {
+    lastCarrierObservation,
+    paymentsCoveredThrough,
+    notice,
+  };
 }
