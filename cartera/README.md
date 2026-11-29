@@ -24,18 +24,76 @@ node --test cartera/tests/*.test.ts
 
 ## Trusted Receipt Detail
 
-Each receipt detail shows its normalized status, original carrier status, amount, currency, revision, payment date, and available source evidence.
+Trusted Receipt Detail provides a consistent interpretation of carrier
+receipt data for brokers and their agents.
 
-The implementation follows carrier-specific rules:
+Each receipt includes:
 
-- **Brújula:** Uses the highest receipt revision, preserves its observation timestamp, and applies the 30-day payment grace period.
-- **Aurora:** Deduplicates receipts by broker and receipt ID, selects the highest revision, and preserves the payment coverage date of each daily export.
-- Payments are marked as confirmed only when supported by the carrier.
-- Unknown amounts remain `null`, and UDI amounts retain their original unit without conversion.
+- **Normalized status:** Paid, Due, Overdue, Reconciliation, Reversed,
+  or Unknown.
+- **Payment confirmation:** A carrier-backed interpretation of whether
+  payment is confirmed.
+- **Recommended workflow:** A consistent recommendation based on the
+  normalized receipt status.
+- **Payment evidence:** Available carrier observation and payment
+  coverage dates, including their limitations.
+- **Technical details:** Original carrier status, source revision,
+  and provenance metadata.
 
-The screen and API use the same normalized receipt data. Access is restricted to the authenticated broker workspace.
+### Carrier-specific normalization
 
-Summary metrics count total, overdue, due, confirmed paid, and needs-review receipts. Monetary totals are excluded to avoid combining different currencies or unknown amounts.
+- **Brújula:** Selects the highest receipt revision, preserves
+  observation metadata, and applies the documented 30-day grace period.
+- **Aurora:** Deduplicates receipts, selects the highest revision,
+  tracks payment coverage through each daily export, and normalizes
+  payment dates into ISO format.
+
+Only carrier evidence can confirm payment. CRM notes, customer claims,
+and payment photos cannot independently establish a Paid status.
+
+Carrier display aliases, such as "Brujula Seguros" and "Brújula",
+are presented consistently without changing the original identity
+used to locate a receipt.
+
+### Shared screen and API contract
+
+The detail screen and GET /api/receipt use the same shared model
+functions:
+
+- `receiptGuidance(receipt)` returns payment confirmation,
+  recommended workflow, and an explanation.
+- `receiptEvidence(receipt)` returns available evidence dates and
+  an explanation of their scope.
+- `carrierDisplayName(carrier)` provides a consistent display name
+  while preserving the original carrier identifier.
+
+The JSON API returns `receipt`, `guidance`, and `evidence`.
+The receipt includes both its original `carrier` and its
+`carrierDisplayName`.
+
+Broker-scoped access prevents one broker from accessing another
+broker's receipts.
+
+### Operational boundaries
+
+An Overdue receipt is eligible for collection follow-up under
+the normalized carrier rules, but its status does not prove that
+a customer has not made a more recent payment.
+
+The call list identifies overdue receipts. It does not authorize
+automatic customer contact.
+
+The dashboard counts total, due, overdue, confirmed paid, and
+needs-review receipts. Combined monetary totals are excluded
+because currencies, UDI units, and unknown amounts cannot
+be safely aggregated without additional information.
+
+Run the automated tests with:
+
+    node --test cartera/tests/*.test.ts
+
+The current implementation has 31 automated tests, including
+regression coverage for Aurora payment-date normalization.
 
 ## Reproducing the Aurora payment update
 

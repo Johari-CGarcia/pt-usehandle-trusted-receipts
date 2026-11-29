@@ -2,43 +2,42 @@
 
 ## What I built and why
 
-I extended Cartera with **Trusted Receipt Detail**, an end-to-end feature that helps insurance brokers understand a receipt's status before taking action.
+I extended Cartera with **Trusted Receipt Detail**, an end-to-end feature that turns insurance carrier data into a consistent, explainable receipt record for brokers and their agents.
 
-The feature connects carrier evidence to a normalized TypeScript receipt model, a broker-facing detail screen, an authenticated JSON API, and receipt-count metrics. I extended the existing server-rendered interface to focus on a working, testable vertical slice rather than introducing a new frontend stack.
+The feature connects source ingestion, normalized receipt states, a broker-facing screen, an authenticated JSON API, and receipt-count metrics. I extended the existing TypeScript application rather than rebuilding its frontend, prioritizing a small, testable vertical slice.
+
+The main product decision was to separate **payment confirmation**, **receipt status**, **recommended workflow**, and **source evidence**. A receipt can be overdue under carrier rules without proving that the customer has not recently paid.
 
 ## What can be trusted
 
-A payment is confirmed only when the carrier reports it as settled. CRM notes or customer claims are not treated as carrier confirmation.
+Carrier evidence is authoritative for payment confirmation. CRM notes, customer statements, and payment photos cannot independently change a receipt to `Paid`.
 
-The importer applies carrier-specific rules:
+The importer applies documented source rules:
 
-- **Brújula:** Selects the highest receipt revision, preserves its observation timestamp, and respects the 30-day grace period.
-- **Aurora:** Deduplicates receipts by broker and receipt ID, selects the highest revision, and records the date through which each daily export covers payments.
+- **Brújula:** Uses the highest receipt revision, preserves observation metadata, and respects the 30-day grace period.
+- **Aurora:** Deduplicates receipts, selects the highest revision, tracks the payment coverage date of each daily export, and normalizes payment dates.
+- **Across carriers:** Preserves unknown amounts, original currency or units, and separate states for reconciliation, reversal, and uncertainty.
 
-Unknown amounts remain `null` instead of becoming zero. UDI amounts retain their original unit without an unsupported currency conversion. Reconciliation, reversal, and unknown states are kept distinct from confirmed payments.
+The same shared functions generate payment guidance and evidence for both the screen and `/api/receipt`. Carrier display aliases are normalized without losing the original identifier. Broker-scoped access prevents one broker from retrieving another broker's receipts.
 
-The screen and API read the same normalized record, identified by broker, carrier, and receipt ID. The authenticated session determines which broker's records can be accessed.
-
-**Trust limitation:** A receipt marked `Overdue` reflects the latest available carrier evidence, not proof that the customer has never paid. The displayed source observation or coverage date helps the broker interpret that uncertainty.
+**Important limitation:** `Overdue` indicates that the allowed payment period ended without a confirmed payment in the available evidence. It does not prove that no later payment occurred. Collection follow-up is a workflow recommendation, not authorization to contact a customer automatically.
 
 ## Metric and verification
 
-The main metric is **Confirmed paid receipts**: the number of receipts whose normalized status is `Paid` based on carrier confirmation.
+The primary metric is **Confirmed paid receipts**: the count of receipts whose carrier-backed normalized status is `Paid`.
 
-It excludes `Due`, `Overdue`, `Reconciliation`, `Reversed`, and `Unknown` receipts. The dashboard also shows counts for these other categories so the total can be reconciled.
+It excludes `Due`, `Overdue`, `Reconciliation`, `Reversed`, and `Unknown`. It measures confirmed receipts, not collected revenue or cash availability. Monetary totals are intentionally excluded because the source data includes different currencies, UDI units, and unknown amounts.
 
-I intentionally removed combined monetary totals because the dataset includes USD, BRL, UDI, and unknown amounts without conversion rates.
+I used AI assistance to evaluate source rules, draft code changes, and design tests. I reviewed the resulting behavior against the supplied carrier files, checked broker isolation and screen/API consistency, and reproduced the November 9–10 carrier update. The implementation passes **31 automated tests**, including a regression test for Aurora payment-date normalization.
 
-I used AI assistance to reason through the source rules, draft implementation changes and tests, and improve documentation. I reviewed the changes and manually verified the carrier fixtures, receipt revisions, before/after behavior, broker isolation, and screen/API consistency. The main Cartera suite passes **16 automated tests**.
+I reviewed the supplied agent-generated PR separately and requested changes because its proposed overdue tool risks cross-broker data access, incorrect overdue selection, loss of unknown amounts, and invalid currency aggregation.
 
-I also reviewed the supplied agent PR separately. I requested changes after reproducing four issues with additional regression tests, including cross-broker access and incorrect overdue classification.
+## Scope and next increment
 
-## Limitations and next increment
+This is a local proof of concept using synthetic data, snapshots, and demonstration authentication. It does not provide real-time carrier validation, automated customer contact, persistent history, or production identity management.
 
-This is a local proof of concept using synthetic data, file-based snapshots, and demo authentication. It does not provide production identity management, automated ingestion, persistent receipt history, or transactional snapshot updates.
-
-The next increment would be a controlled ingestion pipeline with source validation, immutable import records, atomic publication, and a clear history of carrier changes. That would improve freshness and auditability without changing the broker-facing receipt contract.
+A logical next increment would be controlled ingestion with source validation, atomic publication, and an audit trail of carrier updates. This would improve operational freshness without changing the shared receipt contract.
 
 ## Explanation for Operations
 
-On November 9, Aurora receipt **A-R101** appeared overdue because the available export only covered payments through November 8. The customer had paid on November 9, but that payment was not yet included in the carrier data available to Cartera. After importing Aurora's November 10 export, the same receipt appeared as **Paid**, with carrier status `LIQUIDADO`, revision 2, and payment coverage through November 9. The receipt detail screen explains the coverage date so an adviser can understand why the status changed and avoid treating an outdated report as proof of nonpayment.
+Aurora receipt **A-R101** appeared overdue in the November 9 export because that report covered payments only through November 8. The customer had paid on November 9, but the payment was not yet visible in the available carrier evidence. After importing the November 10 export, Cartera showed the receipt as **Paid**, with carrier status `LIQUIDADO`, revision 2, and payment date November 9. The recommended workflow changed from collection follow-up to no collection action needed. The screen and API now provide the same explanation and evidence.
