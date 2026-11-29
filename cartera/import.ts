@@ -202,6 +202,9 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
   for (const row of latestAurora.values()) {
     const [day, month, year] = row.vencimento.split('/');
     const dueDate = `${year}-${month}-${day}`;
+    const paidOn = row.data_pagamento
+      ? row.data_pagamento.split('/').reverse().join('-')
+      : null;
     const contact = contacts.find(item =>
       item.broker === row.corretora && item.policy_id === row.numero_apolice && item.carrier === 'Aurora'
     );
@@ -223,7 +226,7 @@ export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow
       revision: Number(row.revisao),
       coverageThrough: auroraCoverageThrough,
       sourceStatus: row.status_cobranca,
-      paidOn: row.data_pagamento || null,
+      paidOn,
     });
   }
   return output;
