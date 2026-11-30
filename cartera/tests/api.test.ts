@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { receiptGuidance, receiptEvidence, carrierDisplayName } from '../model.ts';
+import { receiptGuidance, receiptEvidence, carrierDisplayName, paymentTerms, displayDate } from '../model.ts';
 
 test('API restricts receipt access to the authenticated broker', async () => {
     const port = 18780;
@@ -113,6 +113,14 @@ test('API restricts receipt access to the authenticated broker', async () => {
             receiptGuidance(detailData.receipt),
         );
 
+        assert.deepEqual(
+            detailData.paymentTerms,
+            paymentTerms(
+                detailData.receipt.carrier,
+                detailData.receipt.dueDate,
+            ),
+        );
+
         assert.equal(detailData.receipt.broker, 'alder');
         assert.equal(detailData.receipt.carrier, receipt.carrier);
         assert.equal(detailData.receipt.receiptId, receipt.receiptId);
@@ -126,6 +134,27 @@ test('API restricts receipt access to the authenticated broker', async () => {
         assert.equal(detailPage.status, 200);
 
         const html = await detailPage.text();
+
+        assert.ok(html.includes('Payment terms'));
+
+        assert.ok(
+            html.includes(
+                displayDate(
+                    detailData.paymentTerms.paymentDeadline,
+                    'alder',
+                ),
+            ),
+        );
+
+        assert.ok(
+            html.includes(detailData.paymentTerms.phase),
+        );
+
+        if (detailData.paymentTerms.graceDays > 0) {
+            assert.ok(
+                html.includes(`${detailData.paymentTerms.graceDays} days`),
+            );
+        }
 
         assert.ok(html.includes(detailData.evidence.notice));
 

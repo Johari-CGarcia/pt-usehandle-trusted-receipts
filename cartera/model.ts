@@ -39,10 +39,60 @@ export type ReceiptEvidence = {
   paymentsCoveredThrough: string;
   notice: string;
 };
+export const PAYMENT_RULES = {
+  'Brújula': { graceDays: 30 },
+  Aurora: { graceDays: 0 },
+} as const;
+export type PaymentPhase =
+  | 'Within original term'
+  | 'Within grace period'
+  | 'Payment deadline passed';
+export type PaymentTerms = {
+  dueDate: string;
+  graceDays: number;
+  paymentDeadline: string;
+  phase: PaymentPhase;
+};
 export function carrierDisplayName(carrier: string): string {
   return carrier === 'Brujula Seguros'
     ? 'Brújula'
     : carrier;
+}
+export function paymentTerms(
+  carrier: string,
+  dueDate: string,
+  today = TODAY,
+): PaymentTerms {
+  const name = carrierDisplayName(carrier);
+
+  if (!Object.hasOwn(PAYMENT_RULES, name)) {
+    throw new Error(`Payment rules not configured for ${name}`);
+  }
+
+  const graceDays =
+    PAYMENT_RULES[name as keyof typeof PAYMENT_RULES].graceDays;
+
+  const deadline = new Date(`${dueDate}T00:00:00Z`);
+  deadline.setUTCDate(deadline.getUTCDate() + graceDays);
+
+  const paymentDeadline = deadline.toISOString().slice(0, 10);
+
+  let phase: PaymentPhase;
+
+  if (today <= dueDate) {
+    phase = 'Within original term';
+  } else if (today <= paymentDeadline) {
+    phase = 'Within grace period';
+  } else {
+    phase = 'Payment deadline passed';
+  }
+
+  return {
+    dueDate,
+    graceDays,
+    paymentDeadline,
+    phase,
+  };
 }
 export function readSnapshot(): Receipt[] {
   return JSON.parse(readFileSync(new URL('./data/snapshot.json', import.meta.url), 'utf8')).receipts;

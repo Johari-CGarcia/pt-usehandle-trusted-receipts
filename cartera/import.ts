@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { TODAY } from './model.ts';
+import { TODAY, paymentTerms } from './model.ts';
 import type { Broker, Receipt } from './model.ts';
 
 type CSVRow = Record<string, string>;
@@ -110,16 +110,12 @@ export function statusOf({
     return 'Unknown';
   }
 
-  // Date-only values must not depend on the computer's timezone.
-  const due = new Date(`${dueDate}T00:00:00Z`);
+  // Use the same documented payment rules as the broker and agent.
+  const terms = paymentTerms(carrier, dueDate);
 
-  if (carrier === 'Brújula') {
-    due.setUTCDate(due.getUTCDate() + 30);
-  }
-
-  const lastPaymentDay = due.toISOString().slice(0, 10);
-
-  return TODAY > lastPaymentDay ? 'Overdue' : 'Due';
+  return terms.phase === 'Payment deadline passed'
+    ? 'Overdue'
+    : 'Due';
 }
 
 export function buildSnapshot(portal: Portal, aurora: CSVRow[], contacts: CSVRow[], notes: CSVRow[], options: ImportOptions = {}): Receipt[] {

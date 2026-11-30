@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, receiptGuidance, receiptEvidence, summary, callList, displayDate, money, carrierDisplayName } from './model.ts';
+import { BROKERS, CLOCK, readSnapshot, selectRows, findReceipt, receiptGuidance, receiptEvidence, paymentTerms, summary, callList, displayDate, money, carrierDisplayName } from './model.ts';
 import type { Broker, Receipt } from './model.ts';
 
 const rows = readSnapshot();
@@ -75,6 +75,24 @@ function receiptDetail(row: Receipt, broker: Broker): string {
 
   const evidence = receiptEvidence(row);
 
+  const terms = paymentTerms(row.carrier, row.dueDate);
+
+  const paymentPeriodExplanation =
+    terms.phase === 'Within original term'
+      ? 'The receipt is still within its original payment period.'
+      : terms.phase === 'Within grace period'
+        ? 'The original due date has passed, but the carrier still allows payment during its grace period.'
+        : 'The allowed payment deadline has passed. This does not by itself confirm whether the customer paid.';
+
+  const paymentTermsFields = [
+    ['Original due date', displayDate(terms.dueDate, broker)],
+    ...(terms.graceDays > 0
+      ? [['Grace period', `${terms.graceDays} days`]]
+      : []),
+    ['Payment deadline', displayDate(terms.paymentDeadline, broker)],
+    ['Payment period', terms.phase],
+  ];
+
   const businessFields = [
     ['Receipt', row.receiptId],
     ['Policy', row.policyId],
@@ -127,6 +145,16 @@ function receiptDetail(row: Receipt, broker: Broker): string {
         <span class="section-label">Recommended action</span>
         <strong>${escape(guidance.action)}</strong>
       </div>
+    </section>
+
+    <section aria-labelledby="payment-terms-title">
+      <h2 id="payment-terms-title">Payment terms</h2>
+
+      <dl class="receipt-details business-details">
+        ${renderFields(paymentTermsFields)}
+      </dl>
+
+      <p>${escape(paymentPeriodExplanation)}</p>
     </section>
 
     <section aria-labelledby="receipt-information">
@@ -256,6 +284,7 @@ export const server = createServer(async (req, res) => {
         receipt: apiReceipt(receipt),
         guidance: receiptGuidance(receipt),
         evidence: receiptEvidence(receipt),
+        paymentTerms: paymentTerms(receipt.carrier, receipt.dueDate),
       });
       return;
     };

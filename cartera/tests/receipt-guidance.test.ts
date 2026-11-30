@@ -7,6 +7,7 @@ import {
   carrierDisplayName,
   displayDate,
   selectRows,
+  paymentTerms,
 } from '../model.ts';
 import type { Receipt } from '../model.ts';
 
@@ -267,5 +268,52 @@ test('carrier alias filters include both original names', () => {
   assert.equal(
     selectRows(receipts, 'alder', '', 'Brujula Seguros').length,
     2,
+  );
+});
+
+test('Brújula payment terms include the documented 30-day grace period', () => {
+  const terms = paymentTerms('Brújula', '2026-11-09');
+
+  assert.deepEqual(terms, {
+    dueDate: '2026-11-09',
+    graceDays: 30,
+    paymentDeadline: '2026-12-09',
+    phase: 'Within grace period',
+  });
+});
+
+test('carrier aliases use the same payment terms', () => {
+  assert.deepEqual(
+    paymentTerms('Brujula Seguros', '2026-11-09'),
+    paymentTerms('Brújula', '2026-11-09'),
+  );
+});
+
+test('payment terms distinguish original period, last grace day and expiry', () => {
+  assert.equal(
+    paymentTerms('Brújula', '2026-11-09', '2026-11-09').phase,
+    'Within original term',
+  );
+
+  assert.equal(
+    paymentTerms('Brújula', '2026-11-09', '2026-12-09').phase,
+    'Within grace period',
+  );
+
+  assert.equal(
+    paymentTerms('Brújula', '2026-11-09', '2026-12-10').phase,
+    'Payment deadline passed',
+  );
+});
+
+test('Aurora has no additional grace period', () => {
+  assert.deepEqual(
+    paymentTerms('Aurora', '2026-09-25'),
+    {
+      dueDate: '2026-09-25',
+      graceDays: 0,
+      paymentDeadline: '2026-09-25',
+      phase: 'Payment deadline passed',
+    },
   );
 });
