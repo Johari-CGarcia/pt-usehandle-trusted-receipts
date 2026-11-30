@@ -38,21 +38,47 @@ function login(error = '') {
 }
 
 function receiptRow(row: Receipt, broker: Broker, calls: boolean) {
-  const action = calls ? `
-<td>${escape(row.phone || '—')}</td><td><a href="tel:${escape(encodeURIComponent(row.phone))}">Call</a></td>` : '';
-  return `<tr data-receipt="${escape(row.receiptId)}">
-<td>
-  <a href="/receipt?${new URLSearchParams({
+  const receiptUrl = `/receipt?${new URLSearchParams({
     carrier: row.carrier,
     receiptId: row.receiptId,
-  }).toString()}">
+  }).toString()}`;
+
+  const guidance = receiptGuidance(row);
+
+  const canCall =
+    guidance.action === 'Collection follow-up' &&
+    Boolean(row.phone);
+
+  const action = calls
+    ? `
+      <td>${escape(row.phone || '—')}</td>
+      <td>
+        ${canCall
+          ? `<a href="tel:${escape(encodeURIComponent(row.phone))}">Call</a>`
+          : `<a href="${escape(receiptUrl)}">Review receipt</a>`
+        }
+      </td>
+    `
+    : '';
+
+  return `<tr data-receipt="${escape(row.receiptId)}">
+<td>
+  <a href="${escape(receiptUrl)}">
     ${escape(row.receiptId)}
   </a>
 </td>
-<td>${escape(row.customer)}</td><td>${escape(carrierDisplayName(row.carrier))}</td><td>${escape(row.policyId)}</td>
+<td>${escape(row.customer)}</td>
+<td>${escape(carrierDisplayName(row.carrier))}</td>
+<td>${escape(row.policyId)}</td>
 <td data-field="dueDate">${escape(displayDate(row.dueDate, broker))}</td>
 <td class="amount">${escape(money(row.amount, row.currency, broker))}</td>
-<td><span class="state ${row.status.toLowerCase()}">${row.status}</span></td>${action}</tr>`;
+<td>
+  <span class="state ${escape(row.status.toLowerCase())}">
+    ${escape(row.status)}
+  </span>
+</td>
+${action}
+</tr>`;
 }
 
 function table(items: Receipt[], broker: Broker, calls = false) {
@@ -72,39 +98,20 @@ function filterSelect(name: string, values: string[], current: string) {
 
 function receiptDetail(row: Receipt, broker: Broker): string {
   const guidance = receiptGuidance(row);
-
   const evidence = receiptEvidence(row);
-
   const terms = paymentTerms(row.carrier, row.dueDate);
 
-  const paymentPeriodExplanation =
+  const amount = money(row.amount, row.currency, broker);
+  const paymentDate = row.paidOn
+    ? displayDate(row.paidOn, broker)
+    : 'Not provided';
+
+  const periodExplanation =
     terms.phase === 'Within original term'
-      ? 'The receipt is still within its original payment period.'
+      ? 'The receipt remains within its original payment period.'
       : terms.phase === 'Within grace period'
-        ? 'The original due date has passed, but the carrier still allows payment during its grace period.'
-        : 'The allowed payment deadline has passed. This does not by itself confirm whether the customer paid.';
-
-  const paymentTermsFields = [
-    ['Original due date', displayDate(terms.dueDate, broker)],
-    ...(terms.graceDays > 0
-      ? [['Grace period', `${terms.graceDays} days`]]
-      : []),
-    ['Payment deadline', displayDate(terms.paymentDeadline, broker)],
-    ['Payment period', terms.phase],
-  ];
-
-  const businessFields = [
-    ['Receipt', row.receiptId],
-    ['Policy', row.policyId],
-    ['Amount', money(row.amount, row.currency, broker)],
-    ['Due date', displayDate(row.dueDate, broker)],
-    [
-      'Payment date',
-      row.paidOn
-        ? displayDate(row.paidOn, broker)
-        : 'Not provided',
-    ],
-  ];
+        ? 'The original due date has passed, but payment is still allowed during the grace period.'
+        : 'The allowed payment deadline has passed. This alone does not establish whether the customer paid.';
 
   const technicalFields = [
     ['Original carrier status', row.sourceStatus || 'Unavailable'],
@@ -113,8 +120,8 @@ function receiptDetail(row: Receipt, broker: Broker): string {
     ['Observed at', row.observedAt || 'Not available'],
   ];
 
-  const renderFields = (fields: string[][]) =>
-    fields.map(([label, value]) => `
+  const renderTechnicalFields = () =>
+    technicalFields.map(([label, value]) => `
       <div>
         <dt>${escape(label)}</dt>
         <dd>${escape(value)}</dd>
@@ -124,73 +131,103 @@ function receiptDetail(row: Receipt, broker: Broker): string {
   return `
     <div class="heading receipt-heading">
       <div>
-        <p>${escape(carrierDisplayName(row.carrier))} · Receipt ${escape(row.receiptId)}</p>
+        <p class="receipt-identity">
+          ${escape(carrierDisplayName(row.carrier))}
+          · Receipt ${escape(row.receiptId)}
+          · Policy ${escape(row.policyId)}
+        </p>
         <h1>${escape(row.customer)}</h1>
-        <p>Policy ${escape(row.policyId)}</p>
       </div>
       <a href="/receipts">Back to receipts</a>
     </div>
 
-    <section class="payment-guidance" aria-labelledby="payment-guidance-title">
-      <div class="guidance-heading">
-        <h2 id="payment-guidance-title">${escape(guidance.headline)}</h2>
-        <span class="state ${escape(row.status.toLowerCase())}">
-          ${escape(row.status)}
-        </span>
+    <section class="trusted-hero" aria-labelledby="payment-guidance-title">
+      <div class="trusted-hero-main">
+        <div class="trusted-status">
+          <span class="state ${escape(row.status.toLowerCase())}">
+            ${escape(row.status)}
+          </span>
+          <h2 id="payment-guidance-title">
+            ${escape(guidance.headline)}
+          </h2>
+          <p>${escape(guidance.explanation)}</p>
+        </div>
+
+        <div class="trusted-amount">
+          <span class="section-label">Amount</span>
+          <strong>${escape(amount)}</strong>
+          <span class="trusted-secondary">
+            Payment date: ${escape(paymentDate)}
+          </span>
+        </div>
       </div>
 
-      <p>${escape(guidance.explanation)}</p>
-
-      <div class="guidance-action">
-        <span class="section-label">Recommended action</span>
-        <strong>${escape(guidance.action)}</strong>
+      <div class="trusted-action">
+        <div>
+          <span class="section-label">Recommended action</span>
+          <strong>${escape(guidance.action)}</strong>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="payment-terms-title">
-      <h2 id="payment-terms-title">Payment terms</h2>
+    <div class="trusted-context-grid">
+      <section class="trusted-panel" aria-labelledby="payment-terms-title">
+        <h2 id="payment-terms-title">Payment terms</h2>
 
-      <dl class="receipt-details business-details">
-        ${renderFields(paymentTermsFields)}
-      </dl>
+        <div class="trusted-primary-value">
+          <span class="section-label">Payment deadline</span>
+          <strong>${escape(displayDate(terms.paymentDeadline, broker))}</strong>
+        </div>
 
-      <p>${escape(paymentPeriodExplanation)}</p>
-    </section>
+        <dl class="trusted-facts">
+          <div>
+            <dt>Original due date</dt>
+            <dd>${escape(displayDate(terms.dueDate, broker))}</dd>
+          </div>
+          <div>
+            <dt>Grace period</dt>
+            <dd>${escape(`${terms.graceDays} days`)}</dd>
+          </div>
+          <div>
+            <dt>Payment period</dt>
+            <dd>${escape(terms.phase)}</dd>
+          </div>
+        </dl>
 
-    <section aria-labelledby="receipt-information">
-      <h2 id="receipt-information">Receipt information</h2>
-      <dl class="receipt-details business-details">
-        ${renderFields(businessFields)}
-      </dl>
-    </section>
+        <p class="trusted-explanation">
+          ${escape(periodExplanation)}
+        </p>
+      </section>
 
-    <section class="source-freshness" aria-labelledby="payment-evidence-title">
-      <h2 id="payment-evidence-title">Payment evidence</h2>
+      <section class="trusted-panel" aria-labelledby="payment-evidence-title">
+        <h2 id="payment-evidence-title">Payment evidence</h2>
 
-      <dl class="receipt-details business-details">
-        ${renderFields([
-          [
-            'Carrier payment confirmation',
-            guidance.confirmation,
-          ],
-          [
-            'Last carrier observation',
-            evidence.lastCarrierObservation,
-          ],
-          [
-            'Payments covered through',
-            evidence.paymentsCoveredThrough,
-          ],
-        ])}
-      </dl>
+        <div class="trusted-primary-value">
+          <span class="section-label">Carrier payment confirmation</span>
+          <strong>${escape(guidance.confirmation)}</strong>
+        </div>
 
-      <p>${escape(evidence.notice)}</p>
-    </section>
+        <dl class="trusted-facts">
+          <div>
+            <dt>Last carrier observation</dt>
+            <dd>${escape(evidence.lastCarrierObservation)}</dd>
+          </div>
+          <div>
+            <dt>Payments covered through</dt>
+            <dd>${escape(evidence.paymentsCoveredThrough)}</dd>
+          </div>
+        </dl>
 
-    <details class="technical-details">
+        <p class="trusted-explanation">
+          ${escape(evidence.notice)}
+        </p>
+      </section>
+    </div>
+
+    <details class="technical-details trusted-technical">
       <summary>View carrier technical details</summary>
       <dl class="receipt-details">
-        ${renderFields(technicalFields)}
+        ${renderTechnicalFields()}
       </dl>
     </details>
   `;

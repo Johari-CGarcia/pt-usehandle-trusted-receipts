@@ -144,14 +144,22 @@ export function receiptGuidance(receipt: Receipt): ReceiptGuidance {
           'The receipt remains within the allowed payment period.',
       };
 
-    case 'Overdue':
+    case 'Overdue': {
+      const paymentCoverageIsCurrent =
+        !!receipt.coverageThrough &&
+        receipt.coverageThrough >= TODAY;
+
       return {
         confirmation: 'Not confirmed',
         headline: 'Payment not confirmed',
-        action: 'Collection follow-up',
-        explanation:
-          'The allowed payment period has ended and the available carrier evidence does not confirm payment.',
+        action: paymentCoverageIsCurrent
+          ? 'Collection follow-up'
+          : 'Verify recent payments before collection',
+        explanation: paymentCoverageIsCurrent
+          ? 'The allowed payment period has ended and the available carrier evidence does not confirm payment. Review the receipt before collection.'
+          : 'The allowed payment period has ended, but the available carrier evidence does not establish payment coverage through the current date. Verify recent payments before collection.',
       };
+    }
 
     case 'Reconciliation':
       return {

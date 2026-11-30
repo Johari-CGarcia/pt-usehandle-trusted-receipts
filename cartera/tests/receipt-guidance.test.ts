@@ -40,12 +40,15 @@ test('confirmed payments require no collection action', () => {
 });
 
 // 2. Overdue (Vencido)
-test('overdue receipts require collection follow-up', () => {
+test('overdue receipts with stale payment evidence require verification', () => {
   const guidance = receiptGuidance(makeReceipt('Overdue'));
 
   assert.equal(guidance.confirmation, 'Not confirmed');
   assert.equal(guidance.headline, 'Payment not confirmed');
-  assert.equal(guidance.action, 'Collection follow-up');
+  assert.equal(
+    guidance.action,
+    'Verify recent payments before collection',
+  );
 });
 
 // 3. Due (Pendiente dentro del plazo)
@@ -211,8 +214,17 @@ test('due and overdue require different workflows without confirmed payment', ()
   assert.equal(due.confirmation, 'Not confirmed');
   assert.equal(overdue.confirmation, 'Not confirmed');
 
-  assert.equal(due.action, 'Scheduled payment follow-up');
-  assert.equal(overdue.action, 'Collection follow-up');
+  assert.equal(
+    due.action,
+    'Scheduled payment follow-up',
+  );
+
+  assert.equal(
+    overdue.action,
+    'Verify recent payments before collection',
+  );
+
+  assert.notEqual(due.action, overdue.action);
 });
 
 test('carrier aliases share a display name without changing source identity', () => {
@@ -315,5 +327,38 @@ test('Aurora has no additional grace period', () => {
       paymentDeadline: '2026-09-25',
       phase: 'Payment deadline passed',
     },
+  );
+});
+
+test('overdue receipts without payment coverage require verification', () => {
+  const receipt: Receipt = {
+    ...makeReceipt('Overdue'),
+    coverageThrough: undefined,
+  };
+
+  const guidance = receiptGuidance(receipt);
+
+  assert.equal(
+    guidance.action,
+    'Verify recent payments before collection',
+  );
+});
+
+test('overdue receipts with current payment coverage allow collection follow-up', () => {
+  const receipt: Receipt = {
+    ...makeReceipt('Overdue'),
+    coverageThrough: '2026-11-10',
+  };
+
+  const guidance = receiptGuidance(receipt);
+
+  assert.equal(
+    guidance.confirmation,
+    'Not confirmed',
+  );
+
+  assert.equal(
+    guidance.action,
+    'Collection follow-up',
   );
 });

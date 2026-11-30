@@ -176,7 +176,11 @@ test('API restricts receipt access to the authenticated broker', async () => {
         assert.ok(html.includes('Payments covered through'));
         assert.ok(html.includes('View carrier technical details'));
 
-        assert.ok(html.includes('<details class="technical-details">'));
+        assert.match(
+            html,
+            /<details\b[^>]*class="[^"]*\btechnical-details\b[^"]*"/,
+        );
+
         assert.ok(html.includes(receipt.sourceStatus));
 
         const guidance = receiptGuidance(detailData.receipt);
